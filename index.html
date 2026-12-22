@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peak Season</title>
+<meta name="claude:search" content="A weekly calendar of fruits, vegetables and cut flowers in season, plus seasonal FYIs (pollen, daylight, ticks and mosquitoes), for each of the 48 contiguous US states, anchored to today's date. Pick a state to see weekly bars showing when local produce is just starting, at peak, or winding down, alongside grocery-store peak. Similar to a seasonal food guide or produce calendar.">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0f1f17;--card:#17301f;--ink:#eaf5ee;--mute:#8fae9c;--line:#254632;
+  --fyi:#f0b45a;--local:#4fd18a;--groc:#93b8ff;--now:#eaf5ee;--todaybg:#1f3d2a;
+  --chip:#1f3d2a;--chip-on:#eaf5ee;--chip-on-ink:#0f1f17;--bred:#ffffff;
+  --shadow:none;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;background:var(--bg)}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);gap:28px;align-items:stretch}
+.left{min-width:0}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);gap:8px}}
+h1{font-size:38px;line-height:1.1;font-weight:800;margin:0 0 8px;letter-spacing:-.03em}
+.sub{color:var(--mute);margin:0 0 10px}
+.defs{margin:0 0 20px}
+.defs p{display:flex;gap:10px;align-items:baseline;margin:6px 0;font-size:14px;color:var(--mute)}
+.defs b{color:var(--ink)}
+.defs .sw{position:relative;top:2px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 8px;align-items:center;margin-bottom:12px}
+select{font:inherit;font-size:14px;font-weight:500;padding:10px 12px;border-radius:12px;border:0;box-shadow:inset 0 0 0 1px var(--line);background:var(--card);color:var(--ink);min-width:0;cursor:pointer}
+select:focus-visible,button:focus-visible{outline:2px solid var(--local);outline-offset:2px}
+.seg{display:inline-flex;background:var(--chip);border-radius:14px;padding:4px;gap:2px}
+button{font:inherit;color:var(--ink)}
+.seg button{border:0;background:transparent;padding:7px 10px;border-radius:10px;cursor:pointer;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--chip-on);color:var(--chip-on-ink)}
+.chip{border:0;background:var(--chip);color:var(--ink);padding:8px 16px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-weight:500;transition:background .15s,color .15s}
+.chip[aria-pressed=true]{background:var(--chip-on);color:var(--chip-on-ink)}
+.chip[aria-pressed=false]{opacity:.65}
+.nav{display:inline-flex;align-items:center;gap:6px}
+.nav button.sq{border:1px solid var(--line);background:var(--card);border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:18px;line-height:1}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav button.tod{border:1px solid var(--line);background:var(--card);border-radius:8px;height:34px;padding:0 12px;cursor:pointer}
+.win{font-weight:600;min-width:170px;text-align:center}
+.sw{width:14px;height:14px;border-radius:5px;display:inline-block;flex:none}
+.sw.l{background:var(--local)}.sw.g{background:var(--groc)}
+.region{color:var(--mute);font-size:13px;margin:0 0 12px}
+.region b{color:var(--ink);font-weight:700}
+.ahead{color:var(--mute);font-size:13px;margin:0 0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;color:var(--mute);margin:0 0 12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lgb{border:0;background:transparent;color:var(--mute);font-size:13px;padding:4px 8px;margin:-4px -8px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:opacity .15s,color .15s}
+.lgb:hover{color:var(--ink)}
+.lgb[aria-pressed=true]{color:var(--ink)}
+.lgb[aria-pressed=false]{opacity:.45}
+.lgb[aria-pressed=false] .lg{background-image:none;opacity:.5}
+.fl{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:6px 0}
+th.fcol .lgb{margin:0;padding:3px 8px;font-size:12px;font-weight:500;text-transform:none;letter-spacing:0}
+th.fcol .lg{width:20px;height:10px}
+.lgb:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.lg{width:26px;height:12px;border-radius:4px;background:var(--mute);display:inline-block}
+.lg.p1{opacity:.38}
+.lg.p3{opacity:.8;background-image:repeating-linear-gradient(135deg,color-mix(in srgb,var(--card) 60%,transparent) 0 2px,transparent 2px 5px)}
+</style>
+<div class="wrap">
+ <div class="left">
+  <h1>Peak Season</h1>
+  <p class="sub">See what's starting, peaking or winding down week by week: fruit, vegetables and cut flowers in your state and in stores, plus seasonal FYIs like pollen and daylight.</p>
+  <div class="defs">
+    <p><span class="sw l"></span><span><b>Local Season</b> is when it's being harvested near you, so it's freshest at farmers markets.</span></p>
+    <p><span class="sw g"></span><span><b>Grocery Peak</b> is when quality is best in markets, including shipped produce.</span></p>
+  </div>
+
+  <div class="controls">
+    <select id="state" aria-label="State"></select>
+    <select id="monthsel" aria-label="Month"></select>
+    <div class="seg" role="group" aria-label="Type">
+      <button data-t="all" aria-pressed="true">All</button>
+      <button data-t="f" aria-pressed="false">Fruit</button>
+      <button data-t="v" aria-pressed="false">Vegetables</button>
+      <button data-t="fl" aria-pressed="false">Flowers</button>
+      <button data-t="fyi" aria-pressed="false">FYI</button>
+    </div>
+  </div>
+  <div class="controls" id="lyrs">
+    <button class="chip" id="lyr-l" aria-pressed="true"><span class="sw l"></span>Local Season</button>
+    <button class="chip" id="lyr-g" aria-pressed="true"><span class="sw g"></span>Grocery Peak</button>
+  </div>
+  <div class="region" id="region"></div>
+  <div class="legend" id="legend"></div>
+ </div>
+ <div class="now" id="now"><div class="art"><div class="basket" id="basket"></div><div class="bouq" id="bouq"></div></div><div class="bcap" id="bcap"></div></div>
+</div>
+
+<style>
+.wrap2{max-width:1100px;margin:0 auto;padding:0 16px 48px}
+.now{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:22px;padding:16px;margin:0 0 18px;display:flex;flex-direction:column;justify-content:center}
+.wrap .now{margin:0}
+.art{display:flex;align-items:flex-end;justify-content:center;gap:4px}
+.bouq{flex:0 0 36%;min-width:0}
+.bouq svg{width:130%;margin-left:-30%;height:auto;display:block;overflow:hidden}
+.now .bcap{text-align:center;margin-top:10px;white-space:pre-line}
+.nowgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:700px){.nowgrid{grid-template-columns:1fr}}
+.nowcol h3{font-size:13px;margin:0 0 6px;display:flex;align-items:center;gap:6px}
+.ph{margin:4px 0;font-size:14px}
+.ph b{font-weight:600;display:inline-block;min-width:120px;margin-right:6px;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+@media (max-width:700px){
+  .st{display:none}
+  th.name,td.name{min-width:104px;padding:0 8px}
+  .ph b{display:block;min-width:0;margin:0}
+}
+.none{color:var(--mute);font-size:14px}
+.scroller{overflow-x:auto;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:22px}
+table{border-collapse:separate;border-spacing:0;width:100%}
+thead tr.wrow th:not(.blank),td.c{width:15%;min-width:84px}
+th,td{padding:0;text-align:center}
+thead th{background:var(--card);font-size:12px;font-weight:600;color:var(--mute);padding:8px 0;border-bottom:1px solid var(--line)}
+thead tr.mrow th{font-size:13px;color:var(--ink);text-align:left;padding:10px 8px 4px;border-bottom:0;border-left:1px solid var(--line)}
+thead tr.mrow th.blank,thead tr.wrow th.blank{border-left:0}
+thead tr.wrow th.mstart{border-left:1px solid var(--line)}
+th.today{color:var(--bg);background:var(--ink);font-weight:800;border-radius:10px 10px 0 0}
+th.today::after{content:"This week";display:block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:2px auto 0}
+th.name,td.name{position:sticky;left:0;background:var(--card);text-align:left;padding:0 12px;min-width:128px;z-index:1;border-right:1px solid var(--line)}
+td.name{font-size:14px;height:34px;border-bottom:1px solid var(--line)}
+td.st{white-space:nowrap;font-size:12px;text-align:left;padding:0 10px;min-width:150px;border-bottom:1px solid var(--line);color:var(--mute)}
+td.st .s{display:inline-flex;align-items:center;gap:4px;margin-right:8px}
+td.st .s.pk{color:var(--ink);font-weight:600}
+td.st .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+td.st .dot.l{background:var(--local)}td.st .dot.g{background:var(--groc)}
+tr.grp td{background:var(--todaybg);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:6px 12px;text-align:left}
+td.c{min-width:44px;height:34px;border-bottom:1px solid var(--line);padding:3px 1px}
+td.c.today{background:rgba(234,245,238,.10);box-shadow:inset 2px 0 0 var(--ink),inset -2px 0 0 var(--ink)}
+td.c.mstart{border-left:1px solid var(--line)}
+.bars{display:flex;flex-direction:column;gap:3px;height:100%}
+.bars i{flex:1;border-radius:3px;display:block}
+.bars i.l{background:var(--local)}.bars i.g{background:var(--groc)}
+.bars i.z{background:transparent}
+.bars i.p1{opacity:.38}
+.bars i.p3{opacity:.8;background-image:repeating-linear-gradient(135deg,color-mix(in srgb,var(--card) 60%,transparent) 0 2px,transparent 2px 5px)}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.foot{color:var(--mute);font-size:12px;margin-top:12px}
+</style>
+
+<style>
+.feed{max-width:1100px;margin:0 auto;padding:6px 16px 22px}
+.feed h2{font-size:22px;letter-spacing:-.02em;margin:0 0 4px}
+.feed .fsub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fcard,.ftile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.fcard h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.fcard h3 .n{margin-left:auto;font-weight:600}
+.fcard h3 .lg{width:22px;height:10px}
+.flist{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.fchip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 3px;border-radius:999px;background:var(--chip);font-size:13px}
+.fchip svg{width:28px;height:28px;flex:none}
+.fchip small{color:var(--mute);font-size:11px;margin-left:4px}
+.fchip .ds{display:inline-flex;gap:3px;margin-left:2px}
+.fchip .ds i{width:7px;height:7px;border-radius:50%;display:block}
+.ds .l{background:var(--local)}.ds .g{background:var(--groc)}
+.fmore{border:0;background:transparent;color:var(--mute);font-size:12px;padding:6px 4px;cursor:pointer;text-decoration:underline}
+.fmore:hover{color:var(--ink)}
+.fnone{color:var(--mute);font-size:13px}
+.ftiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.ftile .tt{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.ftile .tt i{width:8px;height:8px;border-radius:50%;background:var(--fyi);display:block}
+.ftile .tv{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px}
+.ftile .td{color:var(--mute);font-size:13px;line-height:1.45}
+.fnote{color:var(--mute);font-size:12px;margin:10px 0 0}
+.fyhd{display:flex;align-items:baseline;gap:10px;margin:18px 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:700}
+@media (max-width:860px){.fgrid,.ftiles{grid-template-columns:minmax(0,1fr)}.ftile.wide{grid-column:auto}}
+.ftile.wide{grid-column:span 2}
+.orow{display:grid;grid-template-columns:auto auto 1fr;column-gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.orow:first-of-type{border-top:0}
+.orow .oname{font-weight:700;font-size:14px;min-width:78px}
+.orow .ol{font-size:13px;font-weight:700;text-align:right}
+.orow .od{grid-column:1/-1;color:var(--mute);font-size:12.5px;margin-top:2px}
+.pips{display:inline-flex;gap:3px}.pips i{width:16px;height:8px;border-radius:3px;background:var(--line)}
+.pips i.on{background:var(--fyi)}.pips i.on.lv1{opacity:.5}.pips i.on.lv2{opacity:.78}
+.dtop{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.dtop .tv{margin:6px 0 2px}
+.dchart{position:relative;margin-top:12px;height:96px}
+.dchart svg{width:100%;height:100%;display:block;overflow:visible}
+.dchart .da{fill:var(--fyi);opacity:.16}
+.dchart .dln{fill:none;stroke:var(--fyi);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.dchart .dtd{stroke:var(--ink);stroke-opacity:.45;stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.ddot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--fyi);border:2px solid var(--card);box-shadow:0 0 0 1px var(--fyi)}
+.dax{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:12px;margin-top:6px}
+.dnet{margin-top:6px}
+.fone .flist{gap:8px}
+.fk{display:inline-flex;align-items:center;gap:4px;margin-right:12px;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--mute)}
+.fk i{display:block;width:18px;height:9px;border-radius:3px;background:var(--fyi)}
+.fk i.lv1,.bars i.fy.lv1{opacity:.35}.fk i.lv2,.bars i.fy.lv2{opacity:.65}
+.bars i.fy{background:var(--fyi)}
+.bars.one{justify-content:center}.bars.one i{flex:0 0 14px}
+td.st .dot.y{background:var(--fyi)}
+.dl{font-size:11px;line-height:1.2;text-align:center;color:var(--ink);padding-top:1px}
+.dl small{display:block;color:var(--mute);font-size:10px}
+th.fcol .fk{display:flex;margin:0 0 2px}
+.controls.dim .chip{opacity:.4;pointer-events:none}
+</style>
+<section class="feed" id="feed"></section>
+<div class="wrap2">
+  <div class="scroller"><table id="grid"></table></div>
+</div>
+
+<style>
+#monthsel{min-width:0;height:34px;padding:0 10px;border-radius:8px}
+@media (max-width:700px){.nav{flex-wrap:wrap;max-width:100%}.win{min-width:0;flex:1 1 130px}}
+.basket{margin:0;text-align:center}
+.basket{flex:1 1 0;min-width:0}
+.basket svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto;overflow:hidden}
+.bcap{color:var(--mute);font-size:13px;margin-top:2px}
+@keyframes drop{0%{transform:scale(1.9) rotate(-30deg);opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+@keyframes sway{0%{transform:rotate(-.8deg)}100%{transform:rotate(.8deg)}}
+.rd{stroke:var(--bred)}
+
+.hint{display:none}
+@media (hover:hover){.hint{display:inline}}
+.d{transform-box:fill-box;transform-origin:center;animation:drop .95s cubic-bezier(.3,1.35,.5,1) both}
+.b{transform-box:fill-box;transform-origin:center;animation:bob 3.2s ease-in-out infinite}
+</style>
+<script>
+// ---- Data ---------------------------------------------------------------
+// Months are 1-12. A range like "11-3" wraps the year. "/" separates multiple ranges.
+// g = nationwide grocery peak (best quality and supply in stores). r = local growing season by region.
+const STATE_REGION = {};
+const REGIONS = {
+  NE:  {name:'Northeast',      s:'Maine,New Hampshire,Vermont,Massachusetts,Rhode Island,Connecticut,New York'},
+  MA:  {name:'Mid-Atlantic',   s:'New Jersey,Pennsylvania,Delaware,Maryland,Virginia,West Virginia'},
+  SE:  {name:'Southeast',      s:'North Carolina,South Carolina,Georgia,Tennessee,Kentucky,Alabama,Mississippi,Arkansas'},
+  GULF:{name:'Gulf and Florida',s:'Florida,Louisiana,Texas'},
+  MW:  {name:'Midwest',        s:'Ohio,Indiana,Illinois,Michigan,Wisconsin,Minnesota,Iowa,Missouri'},
+  PL:  {name:'Plains',         s:'North Dakota,South Dakota,Nebraska,Kansas,Oklahoma'},
+  MTN: {name:'Mountain West',  s:'Montana,Wyoming,Colorado,Utah,Nevada,Idaho'},
+  SW:  {name:'Desert Southwest',s:'Arizona,New Mexico'},
+  PNW: {name:'Pacific Northwest',s:'Washington,Oregon'},
+  CA:  {name:'California',     s:'California'}
+};
+for (const k in REGIONS) REGIONS[k].s.split(',').forEach(n => STATE_REGION[n] = k);
+
+const ITEMS = [
+// Fruit
+{n:'Apples',t:'f',g:'9-11',r:'NE 8-11, MA 8-11, SE 8-10, MW 8-11, PL 8-10, MTN 8-10, SW 9-10, PNW 8-11, CA 8-11'},
+{n:'Apricots',t:'f',g:'5-7',r:'NE 7-8, MA 6-7, SE 6-7, MW 7-8, MTN 7-8, SW 6-7, PNW 7-8, CA 5-7'},
+{n:'Avocados',t:'f',g:'4-9',r:'GULF 6-11, CA 3-9'},
+{n:'Blackberries',t:'f',g:'5-8',r:'NE 7-8, MA 6-8, SE 5-7, GULF 4-6, MW 7-8, PL 6-7, PNW 7-9, CA 5-8'},
+{n:'Blueberries',t:'f',g:'5-8',r:'NE 7-8, MA 6-8, SE 5-7, GULF 4-6, MW 7-8, PNW 7-9, CA 4-7'},
+{n:'Cantaloupe',t:'f',g:'5-9',r:'NE 8-9, MA 7-9, SE 6-8, GULF 5-7, MW 7-9, PL 7-9, MTN 8-9, SW 6-9, CA 6-10'},
+{n:'Cherries',t:'f',g:'5-7',r:'NE 7-7, MA 6-7, MW 7-8, MTN 7-8, PNW 6-8, CA 5-6'},
+{n:'Cranberries',t:'f',g:'10-12',r:'NE 9-11, MA 10-11, MW 9-11, PNW 9-11'},
+{n:'Grapefruit',t:'f',g:'11-4',r:'GULF 10-5, SW 11-4, CA 11-5'},
+{n:'Grapes',t:'f',g:'8-11',r:'NE 9-10, MA 9-10, SE 8-10, MW 8-10, SW 8-10, PNW 9-10, CA 7-11'},
+{n:'Lemons',t:'f',g:'12-4',r:'GULF 11-3, SW 11-3, CA 11-5'},
+{n:'Oranges',t:'f',g:'11-4',r:'GULF 11-5, SW 12-4, CA 11-5'},
+{n:'Peaches',t:'f',g:'6-9',r:'NE 8-9, MA 7-9, SE 6-8, GULF 5-8, MW 7-9, PL 7-8, MTN 7-9, SW 6-8, PNW 7-9, CA 5-9'},
+{n:'Pears',t:'f',g:'8-11',r:'NE 9-11, MA 9-11, SE 8-10, MW 9-10, MTN 9-10, PNW 8-11, CA 8-11'},
+{n:'Plums',t:'f',g:'6-9',r:'NE 8-9, MA 7-9, SE 6-8, GULF 5-7, MW 8-9, PL 7-8, MTN 8-9, SW 6-8, PNW 8-9, CA 5-9'},
+{n:'Raspberries',t:'f',g:'6-9',r:'NE 7-9, MA 6-7/9-10, MW 7-9, MTN 7-9, PNW 6-9, CA 5-10'},
+{n:'Strawberries',t:'f',g:'3-7',r:'NE 6-7, MA 5-6, SE 4-5, GULF 12-4, MW 6-7, PL 5-6, MTN 6-8, SW 4-6, PNW 6-7, CA 3-10'},
+{n:'Watermelon',t:'f',g:'6-8',r:'NE 8-9, MA 7-9, SE 6-8, GULF 5-8, MW 7-9, PL 7-9, MTN 8-9, SW 6-9, CA 6-9'},
+{n:'Figs',t:'f',g:'8-10',r:'NE 8-10, MA 8-9, SE 6-9, GULF 6-8, SW 7-9, PNW 8-9, CA 6-10'},
+{n:'Honeydew',t:'f',g:'6-9',r:'MA 8-9, SE 7-9, GULF 6-8, MW 8-9, PL 8-9, MTN 8-9, SW 6-9, CA 7-10'},
+{n:'Kiwi',t:'f',g:'11-4',r:'CA 10-3'},
+{n:'Limes',t:'f',g:'5-8',r:'GULF 6-9'},
+{n:'Mangoes',t:'f',g:'5-8',r:'GULF 6-8'},
+{n:'Nectarines',t:'f',g:'6-9',r:'NE 8-9, MA 7-9, SE 6-8, GULF 5-7, MW 8-9, PL 7-8, MTN 7-9, SW 6-8, PNW 7-9, CA 5-9'},
+{n:'Persimmons',t:'f',g:'10-12',r:'MA 10-11, SE 10-11, GULF 10-12, CA 10-12'},
+{n:'Pomegranates',t:'f',g:'10-12',r:'GULF 9-11, SW 9-11, CA 9-12'},
+{n:'Tangerines',t:'f',g:'11-3',r:'GULF 11-3, SW 11-2, CA 11-3'},
+{n:'Bananas',t:'f',g:'1-12',r:''},
+{n:'Pineapples',t:'f',g:'3-7',r:''},
+// Vegetables
+{n:'Asparagus',t:'v',g:'3-6',r:'NE 4-6, MA 4-6, SE 3-5, GULF 2-4, MW 4-6, PL 4-6, MTN 4-6, SW 3-5, PNW 4-6, CA 2-5'},
+{n:'Beets',t:'v',g:'6-10',r:'NE 6-10, MA 6-10, SE 4-6/10-12, GULF 11-4, MW 6-10, PL 6-10, MTN 7-10, SW 11-4, PNW 6-11, CA 5-11'},
+{n:'Bell peppers',t:'v',g:'7-10',r:'NE 8-10, MA 7-10, SE 6-10, GULF 4-6/10-12, MW 8-10, PL 7-10, MTN 8-9, SW 6-11, PNW 8-9, CA 6-11'},
+{n:'Broccoli',t:'v',g:'10-3',r:'NE 6-7/9-10, MA 5-6/9-11, SE 4-5/10-12, GULF 11-3, MW 6-7/9-10, PL 5-6/9-10, MTN 6-9, SW 11-3, PNW 6-10, CA 10-6'},
+{n:'Brussels sprouts',t:'v',g:'10-12',r:'NE 9-12, MA 10-12, SE 11-2, MW 10-12, PNW 10-2, CA 9-3'},
+{n:'Cabbage',t:'v',g:'9-12',r:'NE 7-11, MA 6-11, SE 4-6/10-12, GULF 11-4, MW 7-10, PL 7-10, MTN 7-10, SW 11-4, PNW 7-11, CA 3-11'},
+{n:'Carrots',t:'v',g:'9-12',r:'NE 7-11, MA 6-11, SE 5-6/10-12, GULF 11-4, MW 7-11, PL 7-10, MTN 7-10, SW 11-4, PNW 6-11, CA 1-12'},
+{n:'Cauliflower',t:'v',g:'10-3',r:'NE 9-11, MA 9-11, SE 10-12, GULF 11-3, MW 9-11, PL 9-10, MTN 9-10, SW 11-3, PNW 9-11, CA 10-5'},
+{n:'Corn (sweet)',t:'v',g:'6-9',r:'NE 7-9, MA 6-9, SE 5-8, GULF 4-7, MW 7-9, PL 7-9, MTN 7-9, SW 6-9, PNW 7-9, CA 6-9'},
+{n:'Cucumbers',t:'v',g:'6-9',r:'NE 7-9, MA 6-9, SE 5-8, GULF 4-6, MW 7-9, PL 6-9, MTN 7-9, SW 5-9, PNW 7-9, CA 5-10'},
+{n:'Eggplant',t:'v',g:'7-10',r:'NE 8-9, MA 7-9, SE 6-9, GULF 4-6/10-12, MW 8-9, PL 7-9, MTN 8-9, SW 7-10, PNW 8-9, CA 6-10'},
+{n:'Garlic',t:'v',g:'7-9',r:'NE 7-9, MA 6-8, SE 6-7, MW 7-9, PL 7-8, MTN 7-9, SW 6-7, PNW 7-9, CA 6-8'},
+{n:'Green beans',t:'v',g:'6-9',r:'NE 7-9, MA 6-9, SE 5-9, GULF 4-6/10-11, MW 7-9, PL 6-9, MTN 7-9, SW 5-10, PNW 7-9, CA 5-10'},
+{n:'Kale',t:'v',g:'10-3',r:'NE 6-11, MA 5-6/9-12, SE 10-4, GULF 11-3, MW 6-11, PL 5-6/9-11, MTN 6-10, SW 11-3, PNW 5-11, CA 1-12'},
+{n:'Lettuce',t:'v',g:'4-10',r:'NE 5-10, MA 4-6/9-11, SE 3-5/10-12, GULF 11-4, MW 5-6/9-10, PL 4-6/9-10, MTN 5-9, SW 11-4, PNW 4-10, CA 4-11'},
+{n:'Onions',t:'v',g:'7-10',r:'NE 8-10, MA 7-9, SE 4-6, GULF 3-5, MW 8-10, PL 7-9, MTN 8-10, SW 4-6, PNW 8-10, CA 6-10'},
+{n:'Peas',t:'v',g:'4-6',r:'NE 6-7, MA 5-6, SE 4-5, GULF 2-4, MW 6-7, PL 5-6, MTN 6-7, SW 3-5, PNW 5-7, CA 3-5'},
+{n:'Potatoes',t:'v',g:'7-10',r:'NE 8-10, MA 7-9, SE 5-7, GULF 3-5, MW 8-10, PL 8-10, MTN 8-10, SW 5-7, PNW 8-10, CA 5-8'},
+{n:'Pumpkin',t:'v',g:'9-11',r:'NE 9-11, MA 9-11, SE 9-11, GULF 10-11, MW 9-11, PL 9-11, MTN 9-10, SW 9-11, PNW 9-11, CA 9-11'},
+{n:'Radishes',t:'v',g:'4-6',r:'NE 5-6/9-10, MA 4-6/9-11, SE 3-5/10-12, GULF 11-3, MW 5-6/9-10, PL 4-6/9-10, MTN 5-9, SW 11-3, PNW 4-10, CA 3-11'},
+{n:'Spinach',t:'v',g:'3-5',r:'NE 5-6/9-10, MA 4-5/10-11, SE 11-3, GULF 11-3, MW 5-6/9-10, PL 4-5/9-10, MTN 5-6/9-10, SW 11-3, PNW 4-6/9-11, CA 10-5'},
+{n:'Summer squash',t:'v',g:'6-8',r:'NE 7-9, MA 6-9, SE 5-8, GULF 4-6/10-11, MW 7-9, PL 6-9, MTN 7-9, SW 5-9, PNW 7-9, CA 5-10'},
+{n:'Sweet potatoes',t:'v',g:'10-12',r:'MA 9-11, SE 9-12, GULF 9-12, MW 9-10, PL 9-10, CA 9-12'},
+{n:'Tomatoes',t:'v',g:'7-9',r:'NE 7-9, MA 7-9, SE 6-9, GULF 11-6, MW 7-9, PL 7-9, MTN 8-9, SW 6-10, PNW 8-9, CA 6-10'},
+{n:'Winter squash',t:'v',g:'9-12',r:'NE 9-12, MA 9-12, SE 9-11, GULF 9-11, MW 9-11, PL 9-11, MTN 9-11, SW 9-11, PNW 9-12, CA 9-12'},
+{n:'Artichokes',t:'v',g:'3-5',r:'CA 3-5/9-10'},
+{n:'Arugula',t:'v',g:'3-5/10-11',r:'NE 5-6/9-10, MA 4-6/9-11, SE 11-3, GULF 11-3, MW 5-6/9-10, PL 4-6/9-10, MTN 5-9, SW 11-3, PNW 4-6/9-11, CA 10-5'},
+{n:'Bok choy',t:'v',g:'10-4',r:'NE 6-7/9-11, MA 5-6/9-11, SE 10-4, GULF 11-3, MW 6-7/9-10, SW 11-3, PNW 5-6/9-11, CA 9-6'},
+{n:'Celery',t:'v',g:'8-11',r:'NE 8-10, MA 8-10, MW 7-9, GULF 12-4, CA 5-11'},
+{n:'Collard greens',t:'v',g:'10-3',r:'NE 9-11, MA 5-6/10-12, SE 4-6/10-3, GULF 11-4, MW 9-11, PL 9-10, SW 11-3, PNW 9-11, CA 10-5'},
+{n:'Fennel',t:'v',g:'10-4',r:'NE 9-11, MA 9-11, SE 10-12, GULF 11-3, MW 9-10, SW 11-3, PNW 9-11, CA 10-5'},
+{n:'Green onions',t:'v',g:'4-9',r:'NE 5-9, MA 4-9, SE 3-6/10-11, GULF 11-4, MW 5-9, PL 5-9, MTN 5-9, SW 11-4, PNW 5-9, CA 3-11'},
+{n:'Hot peppers',t:'v',g:'7-10',r:'NE 8-10, MA 7-10, SE 6-10, GULF 5-11, MW 8-10, PL 7-10, MTN 8-9, SW 6-11, PNW 8-9, CA 6-11'},
+{n:'Kohlrabi',t:'v',g:'5-6/10-11',r:'NE 5-6/9-11, MA 4-6/9-11, SE 4-5/10-12, MW 5-6/9-10, PL 5-6/9-10, MTN 6-9, PNW 5-7/9-11, CA 3-6'},
+{n:'Leeks',t:'v',g:'10-3',r:'NE 8-12, MA 8-12, MW 8-11, MTN 8-10, PNW 9-3, CA 9-4'},
+{n:'Okra',t:'v',g:'7-9',r:'MA 7-9, SE 6-9, GULF 5-10, MW 8-9, PL 7-9, SW 6-9, CA 7-10'},
+{n:'Parsnips',t:'v',g:'10-3',r:'NE 10-3, MA 10-3, MW 10-12, MTN 10-12, PNW 10-3'},
+{n:'Rhubarb',t:'v',g:'4-6',r:'NE 4-6, MA 4-6, MW 4-6, PL 5-6, MTN 5-6, PNW 4-6'},
+{n:'Rutabaga',t:'v',g:'10-2',r:'NE 9-12, MA 10-12, MW 9-11, MTN 9-11, PNW 9-12'},
+{n:'Swiss chard',t:'v',g:'6-10',r:'NE 6-10, MA 5-11, SE 4-6/10-12, GULF 11-4, MW 6-10, PL 6-10, MTN 6-10, SW 11-4, PNW 5-11, CA 3-11'},
+{n:'Tomatillos',t:'v',g:'7-9',r:'NE 8-9, MA 7-9, SE 6-9, GULF 5-7/10-11, MW 8-9, PL 7-9, MTN 8-9, SW 6-10, CA 6-10'},
+{n:'Turnips',t:'v',g:'10-3',r:'NE 5-6/10-12, MA 5-6/10-12, SE 3-5/10-12, GULF 11-3, MW 5-6/9-11, PL 5-6/9-11, MTN 6-9, SW 11-3, PNW 5-6/9-12, CA 10-5'},
+{n:'Mushrooms',t:'v',g:'1-12',r:'NE 1-12, MA 1-12, SE 1-12, GULF 1-12, MW 1-12, PL 1-12, MTN 1-12, SW 1-12, PNW 1-12, CA 1-12'},
+// Herbs
+{n:'Basil',t:'v',g:'6-9',r:'NE 6-9, MA 6-9, SE 5-10, GULF 4-11, MW 6-9, PL 6-9, MTN 6-9, SW 5-10, PNW 6-9, CA 5-10'},
+{n:'Cilantro',t:'v',g:'4-6/10-11',r:'NE 5-6/9-10, MA 4-6/9-11, SE 10-5, GULF 11-4, MW 5-6/9-10, PL 4-6/9-10, MTN 5-6/9-10, SW 11-4, PNW 5-6/9-10, CA 10-5'},
+{n:'Dill',t:'v',g:'6-9',r:'NE 6-9, MA 5-9, SE 4-6/10-11, GULF 11-4, MW 6-9, PL 6-9, MTN 6-9, SW 11-4, PNW 6-9, CA 4-10'},
+{n:'Mint',t:'v',g:'5-9',r:'NE 5-9, MA 5-10, SE 4-10, GULF 3-11, MW 5-9, PL 5-9, MTN 6-9, SW 4-10, PNW 5-9, CA 4-10'},
+{n:'Parsley',t:'v',g:'4-6/9-11',r:'NE 5-11, MA 4-11, SE 3-6/10-12, GULF 11-4, MW 5-10, PL 5-10, MTN 5-10, SW 11-4, PNW 5-11, CA 1-12'},
+{n:'Rosemary',t:'v',g:'1-12',r:'NE 6-10, MA 5-10, SE 3-11, GULF 1-12, MW 6-9, PL 6-9, MTN 6-9, SW 1-12, PNW 5-10, CA 1-12'},
+{n:'Thyme',t:'v',g:'1-12',r:'NE 5-10, MA 4-11, SE 3-11, GULF 1-12, MW 5-10, PL 5-10, MTN 6-9, SW 1-12, PNW 4-11, CA 1-12'}
+];
+
+// ---- Cut flowers: seasons ------------------------------------------------------------
+// [name, grocery peak, local season (cool-climate baseline), regions that don't grow it, forced indoors (same everywhere)]
+const FL_SHIFT = {NE:[0,0], MA:[0,0], SE:[-1,0], GULF:[-2,-1], MW:[0,0], PL:[0,0], MTN:[1,0], SW:[-1,0], PNW:[0,1], CA:[-1,1]};
+const FLOWERS = [
+  ['Hellebores','1-4','2-4','GULF,SW'], ['Amaryllis','11-3','12-3','',1], ['Paperwhites','11-2','12-2','',1],
+  ['Anemones','11-4','3-5',''], ['Hyacinths','1-4','3-4','GULF,SW'], ['Daffodils','1-4','3-4','GULF,SW'],
+  ['Tulips','1-5','4-5','GULF,SW'], ['Ranunculus','2-5','4-6',''], ['Lilacs','3-5','5-5','GULF,SW'],
+  ['Peonies','4-7','5-6','GULF,SW'], ['Sweet peas','3-6','5-6',''], ['Snapdragons','4-9','5-9',''],
+  ['Roses','1-6','6-9',''], ['Lisianthus','5-10','6-9',''], ['Sunflowers','5-10','7-9',''],
+  ['Zinnias','6-10','6-10',''], ['Hydrangeas','5-9','7-9','SW'], ['Gladiolus','6-9','7-9',''],
+  ['Dahlias','7-10','7-10','GULF'], ['Cosmos','7-10','7-10',''], ['Celosia','7-10','7-10',''],
+  ['Asters','8-10','8-10',''], ['Chrysanthemums','9-11','9-11','']
+];
+const mon12 = m => ((m - 1) % 12 + 12) % 12 + 1;
+FLOWERS.forEach(([n, g, base, skip, forced]) => {
+  const [a, b] = base.split('-').map(Number), out = [];
+  for (const k in FL_SHIFT){
+    if (skip.split(',').includes(k)) continue;
+    if (forced){ out.push(k + ' ' + base); continue; }
+    const lo = a + FL_SHIFT[k][0], hi = Math.max(lo, b + FL_SHIFT[k][1]);
+    out.push(k + ' ' + mon12(lo) + '-' + mon12(hi));
+  }
+  ITEMS.push({n, t:'fl', g, r: out.join(', ')});
+});
+
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAY = 864e5;
+
+function parseRanges(spec){ return spec.split('/').map(p => p.split('-').map(Number)); }
+ITEMS.forEach(it => {
+  it.groc = parseRanges(it.g);
+  it.loc = {};
+  (it.r ? it.r.split(', ') : []).forEach(e => { const [k, spec] = e.split(' '); it.loc[k] = parseRanges(spec); });
+});
+
+// Phase of a season on a date: 0 = out of season, 1 = starting, 2 = peak, 3 = winding down.
+// A season runs from the 1st of its first month to the end of its last month.
+function phaseAt(ranges, d){
+  const y0 = d.getFullYear();
+  for (const [a, b] of ranges){
+    if (b === a - 1 || (a === 1 && b === 12)) return 2;   // year-round
+    for (const yo of [-1, 0]){
+      const y = y0 + yo;
+      const s = new Date(y, a - 1, 1), e = new Date(y + (b < a ? 1 : 0), b, 1);
+      if (d >= s && d < e){
+        const len = (e - s) / DAY, t = (d - s) / (e - s);
+        const sf = Math.max(0.2, 7 / len), tf = Math.max(0.18, 6 / len);
+        return t < sf ? 1 : (t >= 1 - tf ? 3 : 2);
+      }
+    }
+  }
+  return 0;
+}
+
+// Weeks (Sunday start) whose midweek day falls inside the window of `span` months starting `off` months from today.
+function windowWeeks(today, off, span){
+  if (off === 0){ // rolling window: 1 week back, this week, 2 weeks ahead
+    const ws0 = new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay() - 7);
+    const weeks = [];
+    for (let k = 0; k < 4; k++){
+      const ws = new Date(ws0.getFullYear(), ws0.getMonth(), ws0.getDate() + 7 * k);
+      weeks.push({start: ws, mid: new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + 3, 12), next: new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + 7)});
+    }
+    return {first: weeks[0].start, endEx: weeks[3].next, weeks};
+  }
+  const first = new Date(today.getFullYear(), today.getMonth() + off, 1);
+  const endEx = new Date(first.getFullYear(), first.getMonth() + span, 1);
+  const weeks = [];
+  let ws = new Date(first.getFullYear(), first.getMonth(), 1 - first.getDay());
+  while (ws < endEx){
+    const mid = new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + 3, 12);
+    const next = new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + 7);
+    if (mid >= first && mid < endEx) weeks.push({start: ws, mid, next});
+    ws = next;
+  }
+  return {first, endEx, weeks};
+}
+
+
+// ---- Hand-painted produce icons -----------------------------------------------------
+// Each icon is drawn in a 100 x 100 box from translucent washes with darker pooled edges. The page adds a wobble-and-blotch
+// filter on top (WC_FILTER) so the edges and colour look like watercolour on paper.
+const GR = '#6e9c4a', GD = '#3f6b2f', GL = '#a6c46a', BR = '#7a5a2e';
+const nf = v => Math.round(v * 10) / 10;
+function wash(d, c, o){ o = o || {};
+  return '<path d="' + d + '" fill="' + c + '" fill-opacity="' + (o.a == null ? .98 : o.a) + '" stroke="' + (o.s === 'none' ? 'none' : (o.s || c)) + '" stroke-opacity="' + (o.so == null ? .6 : o.so) + '" stroke-width="' + (o.w || 1.4) + '" stroke-linejoin="round"' + (o.t ? ' transform="' + o.t + '"' : '') + '/>'; }
+function ell(cx, cy, rx, ry, c, o){ o = o || {};
+  return '<ellipse cx="' + nf(cx) + '" cy="' + nf(cy) + '" rx="' + nf(rx) + '" ry="' + nf(ry) + '" fill="' + c + '" fill-opacity="' + (o.a == null ? .98 : o.a) + '" stroke="' + (o.s === 'none' ? 'none' : (o.s || c)) + '" stroke-opacity="' + (o.so == null ? .6 : o.so) + '" stroke-width="' + (o.w || 1.4) + '"' + (o.r ? ' transform="rotate(' + o.r + ' ' + nf(cx) + ' ' + nf(cy) + ')"' : '') + '/>'; }
+const dot = (cx, cy, r, c, o) => ell(cx, cy, r, r, c, o);
+const hi = (cx, cy, rx, ry, r) => ell(cx, cy, rx, ry, '#fff', {a: .4, s: 'none', r});
+function line(d, c, w, a, t){ return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + (w || 1.5) + '" stroke-opacity="' + (a == null ? .65 : a) + '" stroke-linecap="round" stroke-linejoin="round"' + (t ? ' transform="' + t + '"' : '') + '/>'; }
+function leaf(x, y, len, w, ang, c, vc){
+  const t = 'translate(' + x + ' ' + y + ') rotate(' + ang + ')';
+  return wash('M0 0C' + nf(len * .3) + ' ' + nf(-w) + ' ' + nf(len * .7) + ' ' + nf(-w * .85) + ' ' + len + ' 0C' + nf(len * .7) + ' ' + nf(w * .85) + ' ' + nf(len * .3) + ' ' + nf(w) + ' 0 0Z', c || GR, {t})
+    + line('M2 0H' + nf(len * .85), vc || GD, 1, .5, t); }
+const stem = (x1, y1, x2, y2) => line('M' + x1 + ' ' + y1 + 'Q' + nf(x1 + (x2 - x1) * .2) + ' ' + nf(y1 + (y2 - y1) * .6) + ' ' + x2 + ' ' + y2, BR, 3.4, .9);
+const tuft = (x, y, ang0) => [-28, 0, 28].map((a, i) => leaf(x, y, 34 - i % 2 * 4, 5, ang0 + a, GR, GD)).join('');
+
+// round fruit with a shaded side and a highlight
+const ball = (c, d, rx, ry, cy) => { cy = cy || 56; return ell(50, cy, rx, ry, c) + ell(50 + rx * .22, cy + ry * .25, rx * .72, ry * .72, d, {a: .28, s: 'none'}) + hi(50 - rx * .35, cy - ry * .32, rx * .2, ry * .3, -30); };
+const apple = (c, d) => wash('M50 30C38 22 20 30 20 52C20 74 36 88 50 82C64 88 80 74 80 52C80 30 62 22 50 30Z', c)
+  + wash('M60 30C78 34 82 62 66 80C76 62 74 44 60 30Z', d, {a: .35, s: 'none'}) + hi(34, 46, 6, 11, -18) + stem(50, 31, 54, 14) + leaf(54, 22, 20, 7, -32);
+const stone = (c, b) => ball(c, b, 30, 28, 58) + line('M50 30C44 46 45 66 52 86', b, 1.6, .5) + stem(50, 30, 54, 16) + leaf(54, 24, 20, 7, -30);
+const star = (cx, cy, c) => [-150, -105, -75, -30, 90].map(a => leaf(cx, cy, 13, 4, a, c || GR)).join('');
+const citrus = (c, d, rx, ry, withLeaf) => ball(c, d, rx, ry, 56) + [[40, 62], [58, 50], [64, 68], [46, 76], [34, 48]].map(p => dot(p[0], p[1], .9, d, {a: .5, s: 'none'})).join('')
+  + (withLeaf ? stem(50, 30, 52, 22) + leaf(52, 24, 22, 8, -25) : '');
+const lemon = (c, d) => ell(50, 52, 32, 22, c, {r: -18}) + ell(80.4, 42.1, 6, 4, c, {r: -18}) + ell(19.6, 61.9, 6, 4, c, {r: -18})
+  + ell(54, 58, 22, 12, d, {a: .25, s: 'none', r: -18}) + hi(40, 46, 9, 4, -20) + leaf(50, 30, 20, 7, -50);
+const bunch = (pts, r, c, d) => pts.map(p => dot(p[0], p[1], r, c) + hi(p[0] - r * .3, p[1] - r * .3, r * .3, r * .4, -30)).join('');
+const grapes = (c) => stem(50, 30, 52, 12) + leaf(52, 20, 22, 9, -35) + bunch([[32, 32], [44, 32], [56, 32], [68, 32], [38, 46], [50, 46], [62, 46], [44, 60], [56, 60], [50, 74]], 9, c);
+const mel = (c, d, net) => ball(c, d, 32, 32, 54) + line('M50 24Q30 54 50 84', d, 1.5, .55) + line('M50 24Q70 54 50 84', d, 1.5, .55) + line('M50 24V84', d, 1.5, .4)
+  + (net ? line('M24 44Q50 52 76 44', d, 1, .5) + line('M22 58Q50 68 78 58', d, 1, .5) + line('M28 72Q50 78 72 72', d, 1, .5) : '') + stem(50, 24, 54, 16);
+const berry = (pts, r, c, o) => pts.map(p => dot(p[0], p[1], r, c) + dot(p[0] - r * .3, p[1] - r * .35, r * .28, o, {a: .5, s: 'none'})).join('');
+const mango = () => wash('M20 60C18 36 40 20 62 24C84 28 88 54 72 72C56 90 24 86 20 60Z', '#f2a32c') + wash('M58 28C82 30 88 56 72 72C62 82 50 84 40 82C64 74 72 50 58 28Z', '#e0502e', {a: .45, s: 'none'}) + hi(36, 44, 6, 12, 30) + leaf(56, 26, 18, 7, -60);
+const pear = () => wash('M50 14C58 14 60 24 62 34C64 46 80 54 78 70C76 86 60 90 50 90C40 90 24 86 22 70C20 54 36 46 38 34C40 24 42 14 50 14Z', '#b8cf5a')
+  + wash('M60 34C64 46 80 54 78 70C77 80 70 86 62 88C74 76 70 52 60 34Z', '#d9b24a', {a: .4, s: 'none'}) + hi(38, 66, 5, 11, 8) + stem(50, 15, 54, 4) + leaf(53, 20, 18, 6, -25);
+const fig = () => wash('M50 20C60 20 62 30 70 46C80 64 72 86 50 86C28 86 20 64 30 46C38 30 40 20 50 20Z', '#6a3c78') + line('M50 24C44 44 40 66 50 84', '#e7b9c9', 1.4, .5) + line('M50 24C58 44 62 66 50 84', '#e7b9c9', 1.4, .5) + hi(36, 58, 4, 11, 12) + stem(50, 21, 52, 10);
+const banana = () => wash('M14 30C16 60 40 80 78 72C84 71 86 77 80 80C44 94 8 74 6 32C6 26 14 24 14 30Z', '#f2d04a') + wash('M26 22C28 52 52 70 88 60C94 58 96 64 90 68C56 82 22 64 20 28C20 22 26 18 26 22Z', '#f6dc62') + line('M16 36C20 58 42 74 74 74', '#c9a022', 1.2, .5) + dot(80, 76, 2.6, BR) + dot(90, 64, 2.6, BR) + wash('M10 24L16 22L14 30Z', BR) + wash('M22 16L28 14L26 22Z', BR);
+const pineapple = () => { let x = leaf(50, 40, 30, 6, -90, GD) + leaf(50, 40, 28, 6, -118, GR) + leaf(50, 40, 28, 6, -62, GR) + leaf(50, 40, 24, 5, -142, GR) + leaf(50, 40, 24, 5, -38, GR);
+  x += ell(50, 66, 24, 28, '#e8b030') + ell(60, 72, 16, 20, '#d9822c', {a: .3, s: 'none'}) + hi(40, 56, 5, 12, 10);
+  for (let ix = 32; ix <= 68; ix += 9) for (let iy = 46; iy <= 90; iy += 9){ const px = ix + (iy % 18 ? 4.5 : 0); if (Math.pow((px - 50) / 21, 2) + Math.pow((iy - 66) / 26, 2) < 1) x += line('M' + (px - 3) + ' ' + (iy - 3) + 'l6 6M' + (px + 3) + ' ' + (iy - 3) + 'l-6 6', '#8a5a1a', 1, .55); }
+  return x; };
+const kiwi = () => ell(50, 52, 34, 30, '#8a6a3a') + ell(50, 52, 30, 26, '#9fcc48') + ell(50, 52, 12, 10, '#eef5c0') + (() => { let s = ''; for (let i = 0; i < 14; i++){ const a = i / 14 * 6.283; s += ell(50 + Math.cos(a) * 18, 52 + Math.sin(a) * 15.5, 1.8, 1.2, '#2b2a1a', {a: .85, s: 'none', r: a * 57.3}); } return s; })() + hi(36, 40, 6, 3, -20);
+const wmelon = () => '<g transform="rotate(-14 50 50)">' + wash('M8 28H92A42 44 0 0 1 8 28Z', '#3f8a3a') + wash('M13 28H87A37 39 0 0 1 13 28Z', '#eaf2c6', {s: 'none'}) + wash('M17 28H83A33 35 0 0 1 17 28Z', '#e9444f', {s: 'none'}) + [[36, 40], [50, 46], [64, 40], [43, 56], [57, 58]].map(p => ell(p[0], p[1], 2, 3.4, '#2a1a16', {a: .85, s: 'none', r: -20})).join('') + '</g>';
+const avocado = () => wash('M50 12C62 12 66 30 72 44C80 60 76 86 50 88C24 86 20 60 28 44C34 30 38 12 50 12Z', '#3e6b34') + wash('M50 20C59 20 62 34 67 46C73 60 70 80 50 82C30 80 27 60 33 46C38 34 41 20 50 20Z', '#c5da7a') + wash('M50 30C56 30 58 40 61 48C65 58 62 74 50 76C38 74 35 58 39 48C42 40 44 30 50 30Z', '#dfeaa2', {a: .6, s: 'none'}) + dot(50, 62, 12, '#9a6a3c') + hi(46, 57, 4, 5, -20);
+
+// vegetables and herbs
+const spear = (x, tilt) => '<g transform="rotate(' + tilt + ' 50 94)">' + wash('M' + (x - 3.5) + ' 94L' + (x - 3) + ' 34L' + (x + 3) + ' 34L' + (x + 3.5) + ' 94Z', '#8fb55a') + wash('M' + (x - 3.4) + ' 40C' + (x - 4) + ' 26 ' + x + ' 14 ' + x + ' 14C' + x + ' 14 ' + (x + 4) + ' 26 ' + (x + 3.4) + ' 40Z', '#4f7d3a') + line('M' + (x - 2) + ' 52H' + (x + 2) + 'M' + (x - 2) + ' 64H' + (x + 2), '#4f7d3a', 1, .4) + '</g>';
+const asparagus = () => spear(38, -12) + spear(62, 12) + spear(50, 0);
+const rootTop = (n, vc) => [-90, -68, -112, -52, -128].slice(0, n).map((a, i) => leaf(50, 46, 34 - i * 3, 8, a, GR, vc)).join('');
+const beet = () => rootTop(3, '#a8274e') + line('M50 46V14M48 46L30 16M52 46L70 16', '#b03a5a', 1.6, .7) + ell(50, 64, 24, 22, '#a8274e') + ell(58, 70, 16, 14, '#6a1634', {a: .3, s: 'none'}) + line('M50 86Q56 92 50 98', '#8a2040', 2, .8) + hi(40, 56, 5, 8, 20);
+const radish = () => rootTop(3) + ell(50, 66, 17, 16, '#d63a55') + wash('M41 76Q50 80 59 76Q54 92 50 98Q46 92 41 76Z', '#f4ecd8') + hi(43, 60, 4, 6, 20);
+const turnip = (top, body) => rootTop(3) + ell(50, 62, 26, 22, body) + wash('M25 58C30 42 70 42 75 58C60 52 40 52 25 58Z', top, {a: .7, s: 'none'}) + line('M50 84Q54 92 50 98', '#b9a070', 1.6, .7);
+const kohlrabi = () => [-150, -120, -90, -60, -30].map(a => line('M50 56L' + nf(50 + Math.cos(a / 57.3) * 24) + ' ' + nf(56 + Math.sin(a / 57.3) * 24), '#8fb55a', 3, .8) + leaf(nf(50 + Math.cos(a / 57.3) * 24), nf(56 + Math.sin(a / 57.3) * 24), 18, 7, a, GR)).join('') + ell(50, 62, 25, 22, '#b9d98e') + ell(58, 68, 16, 13, '#7fa85a', {a: .25, s: 'none'}) + hi(40, 54, 5, 8, 20);
+const carrot = (c, d) => '<g transform="rotate(14 50 50)">' + tuft(50, 34, -90) + wash('M38 36C38 28 62 28 62 36L54 90C53 94 47 94 46 90Z', c) + wash('M56 32C62 34 62 36 62 36L54 90C53 94 51 94 51 94C56 70 58 50 56 32Z', d, {a: .35, s: 'none'}) + line('M42 46H50M52 58H58M45 66H51M49 78H53', d, 1.4, .7) + '</g>';
+const bell = (c, d) => wash('M30 36C20 40 18 66 30 80C38 90 46 86 50 86C54 86 62 90 70 80C82 66 80 40 70 36C62 30 56 36 50 36C44 36 38 30 30 36Z', c) + wash('M58 40C74 46 76 66 68 78C62 84 56 84 52 84C64 70 64 54 58 40Z', d, {a: .35, s: 'none'}) + line('M40 40C32 56 34 70 40 80M50 40V84', d, 1.2, .35) + hi(32, 54, 4, 10, 8) + stem(50, 36, 53, 20) + wash('M42 34Q50 28 58 34Q50 38 42 34Z', GR);
+const chili = () => wash('M60 24C74 26 78 40 66 56C54 72 42 84 30 92C34 76 40 62 50 48C54 40 54 30 60 24Z', '#d62a2a') + hi(60, 40, 2.6, 9, 24) + wash('M54 26C56 18 62 16 68 18C66 22 64 24 60 26Z', GR) + line('M62 22C66 14 70 12 74 12', BR, 3, .9);
+const floret = (pts, c, d) => pts.map(p => dot(p[0], p[1], p[2], c) + dot(p[0] - 3, p[1] - 3, p[2] * .45, d, {a: .5, s: 'none'})).join('');
+const FL = [[28, 52, 12], [44, 40, 13], [62, 38, 13], [74, 52, 12], [40, 56, 12], [58, 54, 12], [50, 46, 12]];
+const broccoli = () => wash('M42 92L45 62H55L58 92Z', '#a8c97a') + wash('M45 66L30 54M55 66L70 54', '#a8c97a', {a: 0, s: '#a8c97a', so: .8, w: 4}) + floret(FL, '#3b6e3c', '#7fb06a');
+const cauli = () => leaf(50, 72, 34, 11, -150, GR) + leaf(50, 72, 34, 11, -30, GR) + leaf(50, 72, 30, 10, -90, '#85ae5a') + floret(FL.map(p => [p[0], p[1] + 8, p[2] + 1]), '#f1e4b4', '#fff8dc') + wash('M30 72Q50 90 70 72Q60 94 50 94Q40 94 30 72Z', GR, {a: .8});
+const celery = () => [[38, '#9cc27a'], [62, '#b5d68c'], [50, '#a9cd84']].map(a => wash('M' + (a[0] - 7) + ' 92L' + (a[0] - 4) + ' 30L' + (a[0] + 4) + ' 30L' + (a[0] + 7) + ' 92Z', a[1]) + line('M' + (a[0] - 1) + ' 90V34M' + (a[0] + 2) + ' 90V34', '#6c9a52', 1, .4)).join('') + [30, 50, 70].map((x, i) => leaf(x, 32, 22, 8, -90 + (i - 1) * 40, GR)).join('') + leaf(50, 30, 24, 8, -90, '#85ae5a');
+const corn = () => wash('M50 92C16 84 12 44 22 20C34 44 44 62 50 92Z', '#b9c06a') + wash('M50 92C84 84 88 44 78 20C66 44 56 62 50 92Z', '#a9b25a') + ell(50, 46, 15, 34, '#f2c94c') + (() => { let s = ''; for (let y = 20; y <= 70; y += 8) s += line('M37 ' + y + 'Q50 ' + (y + 4) + ' 63 ' + y, '#b88a1a', 1, .6); for (let x = 42; x <= 58; x += 5) s += line('M' + x + ' 14V78', '#b88a1a', 1, .35); return s; })() + wash('M50 94C30 90 26 66 32 52C42 66 48 78 50 94Z', '#c8cd78', {a: .9}) + wash('M50 94C70 90 74 66 68 52C58 66 52 78 50 94Z', '#b5bc62', {a: .9}) + line('M50 14C48 8 54 6 56 8', BR, 1.6, .8);
+const cuke = () => '<g transform="rotate(-32 50 50)">' + ell(50, 50, 42, 14, '#4f8a3c') + ell(52, 55, 34, 7, '#2f5a28', {a: .3, s: 'none'}) + line('M16 46H84M14 52H86M18 57H82', '#a8cf7a', 1.4, .6) + [26, 38, 52, 64, 74].map(x => dot(x, 44 + (x % 3) * 3, 1, '#d8eab0', {a: .8, s: 'none'})).join('') + hi(44, 43, 14, 2.6, 0) + wash('M90 50C94 48 96 52 92 54Z', BR) + '</g>';
+const eggplant = () => wash('M54 22C48 26 42 32 38 42C28 58 20 76 34 88C46 96 62 90 70 76C78 62 70 42 60 28Z', '#6d3f8f') + wash('M60 30C72 44 76 64 66 80C60 88 54 90 48 90C62 80 66 54 60 30Z', '#3e2060', {a: .4, s: 'none'}) + hi(36, 66, 4, 12, 18) + wash('M42 28L50 18L60 24L66 30L56 34L48 34Z', '#7d9a46') + stem(52, 20, 56, 8);
+const fennel = () => [-32, -14, 0, 14, 32].map(a => line('M50 46L' + nf(50 + Math.sin(a / 57.3) * 34) + ' ' + nf(46 - Math.cos(a / 57.3) * 34), '#9cc27a', 2.4, .85)).join('') + [-32, -14, 0, 14, 32].map(a => leaf(nf(50 + Math.sin(a / 57.3) * 34), nf(46 - Math.cos(a / 57.3) * 34), 18, 3, a - 90 + 10, '#7fb06a')).join('') + wash('M28 70C26 52 38 42 50 42C62 42 74 52 72 70C70 86 30 86 28 70Z', '#e6efc6') + line('M40 48C36 62 38 76 44 82M60 48C64 62 62 76 56 82', '#a8c97a', 1.4, .6) + hi(38, 62, 4, 8, 15);
+const bulb = (c, d, o) => wash('M50 22C54 34 78 40 78 62C78 80 64 88 50 88C36 88 22 80 22 62C22 40 46 34 50 22Z', c) + (o ? line('M50 30C38 44 36 70 44 86M50 30C62 44 64 70 56 86', d, 1.4, .6) + line('M50 30V86', d, 1.2, .4) : line('M50 30C34 44 32 70 42 86M50 30C66 44 68 70 58 86', d, 1.4, .6)) + hi(36, 58, 4, 10, 12) + line('M50 22C48 14 52 10 54 8', d, 2, .8) + line('M44 88Q42 94 38 96M50 88V96M56 88Q58 94 62 96', d, 1.2, .7);
+const beans = () => wash('M16 80C26 58 58 40 82 16C86 12 90 16 87 21C66 46 40 72 22 86C16 90 12 84 16 80Z', '#6fa83e') + wash('M30 90C44 72 66 56 90 40C94 38 96 43 92 46C70 62 52 80 40 94C34 98 26 94 30 90Z', '#7fb64a') + line('M24 76L30 82M44 56L50 62M64 38L70 44', '#3f6b2f', 1.2, .35);
+const peas = () => wash('M8 44C26 82 74 82 92 42C74 62 26 62 8 44Z', '#7fb64a') + wash('M8 44C26 58 74 58 92 42C74 56 26 54 8 44Z', '#a8d070', {a: .8, s: 'none'}) + [[26, 60], [38, 66], [50, 68], [62, 66], [74, 60]].map(p => dot(p[0], p[1] - 4, 6.5, '#8fc455') + hi(p[0] - 2, p[1] - 7, 2, 2.6, 0)).join('') + leaf(10, 44, 14, 4, 200, GR) + [[30, 86], [42, 90]].map(p => dot(p[0], p[1], 5, '#8fc455')).join('');
+const scallion = (leek) => { const k = leek ? 1.5 : 1; let s = ''; [-16, 0, 16].forEach(a => { s += '<g transform="rotate(' + a + ' 50 96)">' + wash('M' + (50 - 3.5 * k) + ' 96V68H' + (50 + 3.5 * k) + 'V96Z', '#f1f0d8') + wash('M' + (50 - 4 * k) + ' 70Q' + (50 - 6 * k) + ' 30 50 6Q' + (50 + 6 * k) + ' 30 ' + (50 + 4 * k) + ' 70Z', leek ? '#6aa04a' : '#5f9a43') + line('M50 96Q47 100 44 100M50 96V101M50 96Q53 100 56 100', BR, 1, .6) + '</g>'; }); return s; };
+const leekDraw = () => wash('M40 96L43 56H57L60 96Z', '#f1f0d8') + line('M50 96V100M44 96L42 100M56 96L58 100', BR, 1, .6) + wash('M43 58C28 44 24 24 30 6C42 22 48 40 50 58Z', '#5f9a43') + wash('M57 58C72 44 76 24 70 6C58 22 52 40 50 58Z', '#6aa04a') + wash('M46 58C44 40 46 20 50 8C54 20 56 40 54 58Z', '#7fb64a');
+const okra = () => [[34, 90, -16], [50, 94, 0], [66, 90, 16]].map(p => '<g transform="translate(' + p[0] + ' ' + p[1] + ') rotate(' + p[2] + ')">' + wash('M-7 0C-7 -20 -3 -44 0 -56C3 -44 7 -20 7 0Z', '#7fb04a') + line('M-2 -2V-44M2 -2V-44', GD, 1, .35) + ell(0, -1, 7.5, 3.4, '#4f7d3a') + '</g>').join('');
+const tomato = () => ell(50, 58, 32, 27, '#d83a30') + ell(60, 66, 22, 17, '#8a1a1a', {a: .28, s: 'none'}) + hi(34, 46, 7, 5, -25) + star(50, 34);
+const tomatillo = () => wash('M50 22C80 30 84 70 70 86C60 94 40 94 30 86C16 70 20 30 50 22Z', '#d8c08a', {a: .55}) + ell(50, 60, 24, 22, '#9bc45a') + line('M50 24C36 44 36 76 42 90M50 24C64 44 64 76 58 90M50 24V92', '#b99a5a', 1.2, .6) + hi(40, 52, 4, 8, 18) + stem(50, 24, 52, 12);
+const potato = (c, d) => wash('M16 52C16 30 50 22 72 30C90 38 88 62 72 72C52 84 16 78 16 52Z', c) + wash('M70 34C86 44 84 64 70 72C58 78 44 80 34 78C58 70 76 56 70 34Z', d, {a: .3, s: 'none'}) + [[34, 46], [52, 40], [60, 62], [40, 64]].map(p => line('M' + p[0] + ' ' + p[1] + 'q3 -3 6 0', BR, 1.4, .7)).join('') + hi(34, 40, 8, 3, -20);
+const sweetp = () => '<g transform="rotate(-20 50 50)">' + ell(50, 52, 40, 17, '#bf5a3c') + ell(54, 58, 30, 9, '#7a2c1e', {a: .3, s: 'none'}) + line('M20 48H34M60 44H72M44 62H56', '#7a2c1e', 1.4, .5) + hi(40, 44, 12, 3, 0) + '</g>';
+const pumpkin = () => ell(50, 60, 36, 28, '#e8782e') + ell(34, 60, 14, 27, '#f09a4a', {a: .5, s: '#c8561a'}) + ell(66, 60, 14, 27, '#f09a4a', {a: .5, s: '#c8561a'}) + ell(50, 60, 10, 28, '#f6ac5a', {a: .5, s: '#c8561a'}) + wash('M44 34Q46 22 54 14L62 18Q56 26 58 34Z', '#7a8c3a') + hi(30, 50, 4, 8, 20);
+const butternut = () => wash('M42 18C54 18 56 32 56 46C70 50 82 62 80 76C78 90 52 92 46 86C40 80 40 62 40 46C40 32 38 18 42 18Z', '#e3a652') + wash('M58 48C72 52 82 64 80 76C79 84 66 90 56 90C70 80 68 62 58 48Z', '#b8742c', {a: .35, s: 'none'}) + hi(46, 34, 3, 10, 0) + wash('M40 20Q44 8 52 8L54 14Q48 16 48 22Z', '#7a8c3a');
+const rhubarb = () => [[36, '#c43a4a'], [64, '#cf4a56'], [50, '#d8606a']].map(a => wash('M' + (a[0] - 6) + ' 94L' + (a[0] - 5) + ' 36L' + (a[0] + 5) + ' 36L' + (a[0] + 6) + ' 94Z', a[1]) + line('M' + a[0] + ' 90V40', '#8a2030', 1, .4)).join('') + wash('M16 40C14 12 86 12 84 40C70 28 30 28 16 40Z', GR) + line('M50 14V36M30 22L40 34M70 22L60 34', GD, 1, .5);
+const mushroom = () => wash('M40 58H60L58 88C58 92 42 92 42 88Z', '#f2e6d0') + wash('M14 56C14 26 86 26 86 56C86 62 14 62 14 56Z', '#b98a5c') + wash('M60 34C80 38 86 52 84 58C70 62 60 60 56 56C62 50 64 42 60 34Z', '#8a5a34', {a: .3, s: 'none'}) + [[32, 44, 4], [50, 38, 3.4], [64, 46, 3.6], [42, 52, 2.6]].map(p => dot(p[0], p[1], p[2], '#f6ecd8', {a: .8, s: 'none'})).join('') + line('M18 58Q50 66 82 58', '#7a5230', 1.4, .5);
+const artichoke = () => wash('M50 16C72 22 82 50 72 72C66 84 34 84 28 72C18 50 28 22 50 16Z', '#8fa65a') + [[50, 36, 12], [36, 44, 11], [64, 44, 11], [28, 58, 11], [72, 58, 11], [42, 58, 12], [58, 58, 12], [50, 72, 12], [34, 72, 10], [66, 72, 10]].map(p => wash('M' + (p[0] - p[2]) + ' ' + p[1] + 'Q' + p[0] + ' ' + (p[1] + p[2] * 1.4) + ' ' + (p[0] + p[2]) + ' ' + p[1] + 'Q' + p[0] + ' ' + (p[1] - p[2] * .6) + ' ' + (p[0] - p[2]) + ' ' + p[1] + 'Z', '#6f8a46', {a: .55, so: .5})).join('') + line('M50 82V94', '#6f8a46', 4, .9);
+const lobed = (c, rows, big) => line('M50 92V14', GD, 2, .6) + rows.map((y, i) => { const w = big ? 14 - i * 1.5 : 11 - i * 1.2; return ell(50 - 11, y, w, 6.4, c, {r: -32}) + ell(50 + 11, y, w, 6.4, c, {r: 32}); }).join('') + ell(50, 16, 7, 10, c) + ell(50, 46, 7, 30, c, {a: .6, s: 'none'});
+const arugula = () => lobed('#6fa05a', [74, 60, 46, 32]);
+const kale = () => lobed('#3d7a52', [78, 66, 54, 42, 30], true) + [[28, 70], [72, 70], [26, 54], [74, 54], [30, 38], [70, 38], [34, 24], [66, 24]].map(p => dot(p[0], p[1], 5, '#4f8f62', {a: .8, s: 'none'})).join('');
+const spinach = () => line('M50 82V96', '#7a9a44', 3.4, .9) + wash('M50 10C80 20 86 54 50 84C14 54 20 20 50 10Z', '#3f7a3a') + wash('M62 22C80 36 76 58 54 80C72 56 70 38 62 22Z', '#2c5a2c', {a: .35, s: 'none'}) + line('M50 84V16M50 60L32 40M50 50L68 32M50 66L68 52', '#8ab26a', 1.2, .55) + hi(34, 36, 3, 9, 25);
+const chard = () => line('M50 70V96', '#c43a5a', 5.4, .9) + wash('M50 8C82 18 90 48 50 72C10 48 18 18 50 8Z', '#4a8a46') + wash('M64 20C84 34 78 54 54 70C74 50 72 36 64 20Z', '#2c5a2c', {a: .3, s: 'none'}) + line('M50 72V14M50 56L30 38M50 46L70 30M50 62L68 50', '#c43a5a', 1.8, .75);
+const collard = () => line('M50 78V96', '#7a9a44', 4, .9) + wash('M50 10C88 12 92 56 50 80C8 56 12 12 50 10Z', '#5c9a4a') + wash('M64 20C86 30 82 58 56 78C76 56 74 36 64 20Z', '#3f6b2f', {a: .3, s: 'none'}) + line('M50 80V14M50 64L28 40M50 52L72 32M50 70L72 56M50 40L36 24', '#a8cf86', 1.4, .65);
+const bokchoy = () => wash('M30 40C18 22 36 8 50 10C64 8 82 22 70 40C60 34 40 34 30 40Z', '#4a8a46') + wash('M38 94C30 66 34 46 40 38L60 38C66 46 70 66 62 94Z', '#e8efd0') + line('M50 94V40M42 90C38 70 40 52 44 40M58 90C62 70 60 52 56 40', '#b4c98a', 1.2, .6) + wash('M32 40C22 28 28 16 36 14C34 24 36 32 38 40Z', '#5c9a4a', {a: .8});
+const head = (outer, inner, ruffle) => (ruffle ? [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i / 8 * 6.283; return dot(50 + Math.cos(a) * 24, 54 + Math.sin(a) * 22, 15, outer, {a: .8}); }).join('') + ell(50, 54, 26, 24, outer) : ell(50, 54, 38, 35, outer)) + ell(50, 54, 25, 23, inner, {a: .9}) + line('M50 32C36 52 44 76 50 82M50 32C64 52 56 76 50 82M38 40C30 58 38 74 44 78M62 40C70 58 62 74 56 78', outer, 1.3, .6) + hi(38, 42, 6, 4, -30);
+const lettuce = () => head('#7fb05a', '#c5de8a', true);
+const cabbage = () => head('#8fb865', '#cfe0a0', false);
+const sprouts = () => [[34, 60, 19], [66, 60, 19], [50, 36, 19]].map(p => dot(p[0], p[1], p[2], '#7fb05a') + dot(p[0], p[1], p[2] * .6, '#c5de8a', {a: .85, s: 'none'}) + line('M' + p[0] + ' ' + (p[1] - p[2] * .8) + 'Q' + (p[0] - 6) + ' ' + p[1] + ' ' + p[0] + ' ' + (p[1] + p[2] * .8), '#4f7d3a', 1, .5)).join('');
+const sprigAt = (kind) => {
+  let s = line('M50 94C50 70 50 40 50 14', '#4f7a3a', 2.4, .85);
+  if (kind === 'basil') [72, 52, 34].forEach((y, i) => { s += leaf(50, y + 4, 26 - i * 3, 11, -50 - i * 6, '#4f9a3a') + leaf(50, y + 4, 26 - i * 3, 11, -130 + i * 6, '#5aa843'); }) , s += leaf(50, 22, 22, 10, -90, '#4f9a3a');
+  if (kind === 'mint') [76, 62, 48, 34].forEach((y, i) => { s += leaf(50, y + 2, 22 - i * 2, 10, -45 - i * 6, '#6fb85e') + leaf(50, y + 2, 22 - i * 2, 10, -135 + i * 6, '#7cc46a'); }) , s += leaf(50, 20, 16, 8, -90, '#6fb85e');
+  if (kind === 'parsley') { [[50, 56, 24, 32], [50, 56, 76, 32], [50, 46, 50, 14], [50, 70, 28, 58], [50, 70, 72, 58]].forEach(p => { s += line('M' + p[0] + ' ' + p[1] + 'L' + p[2] + ' ' + p[3], '#4f7a3a', 1.8, .8) + [[0, -6], [-6, 4], [6, 4]].map(o => dot(p[2] + o[0], p[3] + o[1], 7, '#3f7a3a', {a: .85})).join(''); }); }
+  if (kind === 'cilantro') { [[50, 56, 24, 34], [50, 56, 76, 34], [50, 44, 50, 14], [50, 72, 26, 62], [50, 72, 74, 62]].forEach(p => { s += line('M' + p[0] + ' ' + p[1] + 'L' + p[2] + ' ' + p[3], '#5a9a44', 1.6, .8) + [0, 1, 2, 3].map(i => ell(p[2] + Math.cos(i * 1.57 + .6) * 7, p[3] + Math.sin(i * 1.57 + .6) * 7, 5.6, 3.6, '#7cc058', {a: .85, r: i * 90 + 35})).join(''); }); }
+  if (kind === 'dill') { for (let i = 0; i < 4; i++){ const y = 80 - i * 15; for (let k = -3; k <= 3; k++) s += line('M50 ' + y + 'L' + (50 + k * 8) + ' ' + (y - 16 - Math.abs(k) * -2), '#7aa85a', 1, .7); } for (let k = -4; k <= 4; k++) s += line('M50 22L' + (50 + k * 6.5) + ' 10', '#c8c24a', 1.4, .8) + dot(50 + k * 6.5, 9, 2.2, '#e0d65a', {a: .85, s: 'none'}); }
+  if (kind === 'rosemary') for (let y = 88; y > 14; y -= 6){ s += line('M50 ' + y + 'L38 ' + (y - 10), '#4f7a4a', 2.4, .85) + line('M50 ' + y + 'L62 ' + (y - 10), '#4f7a4a', 2.4, .85); }
+  if (kind === 'thyme') for (let y = 86; y > 14; y -= 8){ s += dot(44, y, 4.6, '#5a8a4a') + dot(57, y - 4, 4.6, '#6a9a54') + dot(46, y - 4, 3.2, '#7aaa64', {a: .8, s: 'none'}); }
+  return s; };
+
+const ICONS = {
+  'Apples': () => apple('#c8323c', '#8a1f2c'), 'Apricots': () => stone('#f2a43e', '#e8743a'), 'Avocados': avocado,
+  'Blackberries': () => berry([[34, 60], [50, 60], [66, 60], [42, 46], [58, 46], [50, 32], [34, 74], [50, 76], [66, 74]], 10, '#3a2a4f', '#8f7ab0') + leaf(50, 30, 16, 5, -150) + leaf(50, 30, 16, 5, -30),
+  'Blueberries': () => berry([[36, 62], [64, 62], [50, 38]], 17, '#4a64a8', '#a9bdf0') + [[36, 62], [64, 62], [50, 38]].map(p => dot(p[0], p[1] - 7, 3.2, '#2d3c78', {a: .8, s: 'none'})).join(''),
+  'Cantaloupe': () => mel('#e3b06a', '#a8742e', true), 'Cherries': () => line('M34 62Q38 34 56 16', '#5a7a2e', 2, .9) + line('M66 58Q62 34 56 16', '#5a7a2e', 2, .9) + leaf(56, 16, 24, 8, -28) + bunch([[34, 74], [66, 70]], 15, '#c1172d'),
+  'Cranberries': () => bunch([[34, 62], [66, 62], [50, 38]], 16, '#b8203a') + leaf(50, 24, 14, 4, -40),
+  'Figs': fig, 'Grapefruit': () => citrus('#f2b84a', '#e6806a', 33, 31, true), 'Grapes': () => grapes('#6a3d8a'), 'Honeydew': () => mel('#d3e6a4', '#8fae5a', false),
+  'Kiwi': kiwi, 'Lemons': () => lemon('#f6dc4a', '#d9a820'), 'Limes': () => lemon('#9bcf4a', '#5a9a2a'), 'Mangoes': mango, 'Nectarines': () => stone('#e5603f', '#b02a2a'),
+  'Oranges': () => citrus('#f28c28', '#c8561a', 31, 29, true), 'Peaches': () => stone('#f5b08a', '#ee6f7b'), 'Pears': pear, 'Persimmons': () => ball('#ee8a2e', '#b8501a', 33, 26, 60) + star(50, 36, GR),
+  'Plums': () => stone('#7a4a8c', '#3e2060') + hi(38, 56, 5, 9, 15), 'Pomegranates': () => ball('#b0202f', '#6a1020', 30, 28, 58) + wash('M40 32L44 22L50 30L56 22L60 32Z', '#b0202f') + line('M50 34V44', '#6a1020', 1.4, .5),
+  'Raspberries': () => berry([[38, 66], [50, 68], [62, 66], [32, 54], [44, 54], [56, 54], [68, 54], [38, 42], [50, 42], [62, 42], [44, 32], [56, 32]], 7.6, '#d6304f', '#f6a0b0') + leaf(50, 30, 14, 4, -150) + leaf(50, 30, 14, 4, -30),
+  'Strawberries': () => wash('M50 86C20 68 18 44 28 38C38 32 46 38 50 42C54 38 62 32 72 38C82 44 80 68 50 86Z', '#e0293e') + [[34, 48], [46, 52], [58, 50], [68, 46], [40, 62], [52, 64], [62, 62], [46, 74], [56, 74], [50, 82]].map(p => ell(p[0], p[1], 1.4, 2, '#f6dc7a', {a: .9, s: 'none'})).join('') + hi(34, 50, 4, 8, 20) + leaf(50, 38, 18, 6, -160) + leaf(50, 38, 18, 6, -125) + leaf(50, 38, 18, 6, -55) + leaf(50, 38, 18, 6, -20) + stem(50, 38, 52, 22),
+  'Tangerines': () => citrus('#f6962c', '#c8561a', 33, 25, true), 'Watermelon': wmelon, 'Bananas': banana, 'Pineapples': pineapple,
+  'Artichokes': artichoke, 'Arugula': arugula, 'Asparagus': asparagus, 'Beets': beet, 'Bell peppers': () => bell('#d8323a', '#8a1a22'), 'Bok choy': bokchoy, 'Broccoli': broccoli,
+  'Brussels sprouts': sprouts, 'Cabbage': cabbage, 'Carrots': () => carrot('#f08a30', '#b85a14'), 'Cauliflower': cauli, 'Celery': celery, 'Collard greens': collard, 'Corn (sweet)': corn,
+  'Cucumbers': cuke, 'Eggplant': eggplant, 'Fennel': fennel, 'Garlic': () => bulb('#efe6d2', '#a8977a', true), 'Green beans': beans,
+  'Green onions': () => scallion(false), 'Hot peppers': chili, 'Kale': kale, 'Kohlrabi': kohlrabi, 'Leeks': leekDraw, 'Lettuce': lettuce, 'Okra': okra, 'Onions': () => bulb('#d9a45a', '#8a5a1e', false),
+  'Parsnips': () => carrot('#eadcb0', '#b8a070'), 'Peas': peas, 'Potatoes': () => potato('#d8b07a', '#9a6a3a'), 'Pumpkin': pumpkin, 'Radishes': radish, 'Rhubarb': rhubarb,
+  'Rutabaga': () => turnip('#a06a8a', '#e2b460'), 'Spinach': spinach, 'Summer squash': () => '<g transform="rotate(-18 50 50)">' + wash('M12 60C12 42 40 34 60 40C84 46 94 56 88 64C80 72 52 72 34 70C20 68 12 66 12 60Z', '#e9c84a') + wash('M60 42C84 48 94 56 88 64C82 70 66 72 52 72C76 66 82 52 60 42Z', '#b89a22', {a: .3, s: 'none'}) + wash('M10 58C8 52 12 46 18 44L22 62C16 64 12 62 10 58Z', '#6a8a3a') + hi(40, 50, 14, 3, -8) + '</g>',
+  'Sweet potatoes': sweetp, 'Swiss chard': chard, 'Tomatillos': tomatillo, 'Tomatoes': tomato, 'Turnips': () => turnip('#b5679a', '#f0e6d0'), 'Winter squash': butternut,
+  'Mushrooms': mushroom,
+  'Basil': () => sprigAt('basil'), 'Cilantro': () => sprigAt('cilantro'), 'Dill': () => sprigAt('dill'), 'Mint': () => sprigAt('mint'), 'Parsley': () => sprigAt('parsley'),
+  'Rosemary': () => sprigAt('rosemary'), 'Thyme': () => sprigAt('thyme'),
+  '_': () => leaf(50, 86, 70, 22, -90) };
+// ---- Cut flowers: hand-painted heads ---------------------------------------------------
+// Every head is drawn around (x, y) with radius r. The same heads are used for the single-flower icons and the bouquet.
+const petal = (x, y, len, w, ang, c, a) => wash('M0 0C' + nf(len * .2) + ' ' + nf(-w) + ' ' + nf(len * .85) + ' ' + nf(-w * .85) + ' ' + nf(len) + ' 0C' + nf(len * .85) + ' ' + nf(w * .85) + ' ' + nf(len * .2) + ' ' + nf(w) + ' 0 0Z', c,
+  {a: a == null ? .9 : a, so: .5, t: 'translate(' + nf(x) + ' ' + nf(y) + ') rotate(' + nf(ang) + ')'});
+const ringP = (x, y, n, len, w, c, rot, a) => { let s = ''; for (let i = 0; i < n; i++) s += petal(x, y, len, w, (rot || 0) + i * 360 / n, c, a); return s; };
+const ringR = (x, y, n, dist, rx, ry, c, rot, a) => { let s = ''; for (let i = 0; i < n; i++){ const ang = (rot || 0) + i * 360 / n; s += ell(x + Math.cos(ang / 57.3) * dist, y + Math.sin(ang / 57.3) * dist, rx, ry, c, {a: a == null ? .92 : a, r: ang, so: .45}); } return s; };
+const ringD = (x, y, n, dist, rr, c, rot, a) => { let s = ''; for (let i = 0; i < n; i++){ const ang = ((rot || 0) + i * 360 / n) / 57.3; s += dot(x + Math.cos(ang) * dist, y + Math.sin(ang) * dist, rr, c, {a: a == null ? .9 : a, s: 'none'}); } return s; };
+const spikeAt = (x, y, r, n, fn) => { let s = ''; for (let i = 0; i < n; i++){ const t = i / (n - 1); s += fn(t, y + r * .95 - t * r * 1.9, i); } return s; };
+const HEAD = {
+  zinnia: (x, y, r) => ringP(x, y, 12, r, .3 * r, '#e8564a') + ringP(x, y, 10, r * .78, .28 * r, '#f06a52', 18) + ringP(x, y, 8, r * .55, .25 * r, '#f6845c', 22, .95) + dot(x, y, r * .2, '#f2c230') + dot(x, y, r * .1, '#b8741a', {a: .8, s: 'none'}),
+  cosmos: (x, y, r) => ringP(x, y, 8, r, .36 * r, '#ec7fb2', 8) + ringP(x, y, 8, r * .7, .28 * r, '#f4a0c6', 28, .8) + dot(x, y, r * .17, '#f2c230') + hi(x - r * .08, y - r * .08, r * .05, r * .05, 0),
+  aster: (x, y, r) => ringP(x, y, 22, r, .1 * r, '#8a6ad0') + ringP(x, y, 18, r * .8, .1 * r, '#a58ae0', 9, .85) + dot(x, y, r * .2, '#f2c230') + dot(x, y, r * .1, '#c8861a', {a: .8, s: 'none'}),
+  sunflower: (x, y, r) => ringP(x, y, 18, r, .17 * r, '#f2c230') + ringP(x, y, 18, r * .88, .16 * r, '#f6d34a', 10, .85) + dot(x, y, r * .44, '#6b4423') + dot(x, y, r * .3, '#4a2e18', {a: .85, s: 'none'}) + ringD(x, y, 8, r * .2, r * .035, '#c9a06a', 0, .8) + ringD(x, y, 6, r * .34, r * .035, '#c9a06a', 20, .7),
+  dahlia: (x, y, r) => ringP(x, y, 12, r, .2 * r, '#e6502e') + ringP(x, y, 10, r * .8, .2 * r, '#ee6a3a', 15) + ringP(x, y, 8, r * .6, .18 * r, '#f48a48', 20) + ringP(x, y, 6, r * .38, .15 * r, '#f7a85a', 10) + dot(x, y, r * .1, '#f2c230'),
+  mum: (x, y, r) => ringP(x, y, 26, r, .09 * r, '#f2b53a') + ringP(x, y, 22, r * .82, .09 * r, '#f6c24e', 8) + ringP(x, y, 18, r * .62, .09 * r, '#f2a62a', 10) + ringP(x, y, 12, r * .4, .09 * r, '#e8962a') + dot(x, y, r * .1, '#d9742a'),
+  ranunculus: (x, y, r) => ringR(x, y, 9, r * .55, r * .42, r * .36, '#f08a3c') + ringR(x, y, 8, r * .42, r * .36, r * .3, '#f49a4c', 20) + ringR(x, y, 7, r * .3, r * .3, r * .25, '#f6ac5e', 10) + ringR(x, y, 6, r * .17, r * .24, r * .2, '#f8bd72', 30) + dot(x, y, r * .07, '#7a8a3a', {a: .8, s: 'none'}),
+  peony: (x, y, r) => ringR(x, y, 8, r * .52, r * .5, r * .42, '#f2a0b8') + ringR(x, y, 7, r * .36, r * .42, r * .36, '#f6b4c6', 25) + ringR(x, y, 6, r * .2, r * .34, r * .3, '#f9c8d6', 10) + dot(x, y, r * .1, '#f7e2a0', {a: .9}) + hi(x - r * .2, y - r * .25, r * .14, r * .08, -30),
+  rose: (x, y, r) => ringR(x, y, 5, r * .5, r * .46, r * .42, '#c42a42') + ell(x, y, r * .74, r * .7, '#d6304a') + ell(x, y, r * .5, r * .48, '#e04560', {a: .9}) + ell(x, y, r * .3, r * .3, '#b8243c', {a: .85})
+    + line('M' + nf(x - r * .4) + ' ' + nf(y + r * .1) + 'Q' + nf(x) + ' ' + nf(y - r * .5) + ' ' + nf(x + r * .4) + ' ' + nf(y + r * .1), '#8a1a2c', 1.2, .5) + line('M' + nf(x - r * .22) + ' ' + nf(y + r * .02) + 'Q' + nf(x) + ' ' + nf(y - r * .28) + ' ' + nf(x + r * .22) + ' ' + nf(y + r * .04), '#8a1a2c', 1.1, .5) + hi(x - r * .25, y - r * .3, r * .14, r * .07, -30),
+  lisianthus: (x, y, r) => ringR(x, y, 5, r * .45, r * .52, r * .46, '#b58be0') + ringR(x, y, 5, r * .3, r * .4, r * .35, '#c9a6ec', 36) + dot(x, y, r * .13, '#f2e6a0') + hi(x - r * .25, y - r * .3, r * .13, r * .07, -30),
+  anemone: (x, y, r) => ringR(x, y, 7, r * .5, r * .5, r * .4, '#c2398a') + ringR(x, y, 7, r * .28, r * .32, r * .26, '#d65aa2', 25, .6) + dot(x, y, r * .22, '#2a1a3a') + ringD(x, y, 12, r * .3, r * .035, '#4a2a5a', 0, .9) + dot(x, y, r * .08, '#6a5a8a', {a: .7, s: 'none'}),
+  hellebore: (x, y, r) => ringR(x, y, 5, r * .52, r * .5, r * .44, '#d9b5c4') + ringR(x, y, 5, r * .42, r * .38, r * .32, '#e8cdb8', 36, .7) + ringD(x, y, 9, r * .2, r * .06, '#f2d04a', 0) + dot(x, y, r * .1, '#9ab25a'),
+  amaryllis: (x, y, r) => ringP(x, y, 6, r, .44 * r, '#d43a3a') + ringP(x, y, 3, r * .82, .36 * r, '#e04a4a', 60, .8) + [0, 60, 120, 180, 240, 300].map(a => line('M' + nf(x) + ' ' + nf(y) + 'L' + nf(x + Math.cos(a / 57.3) * r * .75) + ' ' + nf(y + Math.sin(a / 57.3) * r * .75), '#f6e0d8', 1.2, .6)).join('') + dot(x, y, r * .12, '#f3e6a0')
+    + [-30, 40, 120].map(a => line('M' + nf(x) + ' ' + nf(y) + 'L' + nf(x + Math.cos(a / 57.3) * r * .4) + ' ' + nf(y + Math.sin(a / 57.3) * r * .4), '#c8a030', 1.2, .8) + dot(x + Math.cos(a / 57.3) * r * .4, y + Math.sin(a / 57.3) * r * .4, r * .05, '#f2c230')).join(''),
+  paperwhite: (x, y, r) => [[-.45, .22, .52], [.45, .12, .5], [0, -.4, .55]].map(p => { const cx = x + p[0] * r, cy = y + p[1] * r, s = p[2] * r; return ringP(cx, cy, 6, s, .4 * s, '#f6f2e8', p[0] * 40) + dot(cx, cy, s * .28, '#f2d04a') + dot(cx, cy, s * .14, '#e0a02a', {a: .8, s: 'none'}); }).join(''),
+  daffodil: (x, y, r) => ringP(x, y, 6, r, .42 * r, '#f6dc4a') + ringP(x, y, 6, r * .85, .34 * r, '#f3d03a', 30, .75) + ell(x, y, r * .38, r * .34, '#f09a2a') + ell(x, y, r * .26, r * .22, '#d97a18', {a: .8, s: 'none'}) + line('M' + nf(x - r * .3) + ' ' + nf(y - r * .1) + 'Q' + nf(x) + ' ' + nf(y - r * .42) + ' ' + nf(x + r * .3) + ' ' + nf(y - r * .1), '#c8641a', 1.1, .5),
+  tulip: (x, y, r) => wash('M' + nf(x - .6 * r) + ' ' + nf(y - .55 * r) + 'C' + nf(x - .72 * r) + ' ' + nf(y + .4 * r) + ' ' + nf(x - .3 * r) + ' ' + nf(y + .85 * r) + ' ' + nf(x) + ' ' + nf(y + .9 * r) + 'C' + nf(x + .3 * r) + ' ' + nf(y + .85 * r) + ' ' + nf(x + .72 * r) + ' ' + nf(y + .4 * r) + ' ' + nf(x + .6 * r) + ' ' + nf(y - .55 * r)
+    + 'C' + nf(x + .4 * r) + ' ' + nf(y - .3 * r) + ' ' + nf(x + .2 * r) + ' ' + nf(y - .55 * r) + ' ' + nf(x) + ' ' + nf(y - .95 * r) + 'C' + nf(x - .2 * r) + ' ' + nf(y - .55 * r) + ' ' + nf(x - .4 * r) + ' ' + nf(y - .3 * r) + ' ' + nf(x - .6 * r) + ' ' + nf(y - .55 * r) + 'Z', '#e35d6f')
+    + wash('M' + nf(x) + ' ' + nf(y - .95 * r) + 'C' + nf(x + .2 * r) + ' ' + nf(y - .5 * r) + ' ' + nf(x + .55 * r) + ' ' + nf(y + .2 * r) + ' ' + nf(x + .3 * r) + ' ' + nf(y + .8 * r) + 'C' + nf(x + .1 * r) + ' ' + nf(y + .4 * r) + ' ' + nf(x + .05 * r) + ' ' + nf(y - .2 * r) + ' ' + nf(x) + ' ' + nf(y - .95 * r) + 'Z', '#f4909c', {a: .55, s: 'none'})
+    + line('M' + nf(x) + ' ' + nf(y - .8 * r) + 'Q' + nf(x - .15 * r) + ' ' + nf(y + .1 * r) + ' ' + nf(x - .1 * r) + ' ' + nf(y + .75 * r), '#b83a52', 1.2, .45) + hi(x - .3 * r, y + .1 * r, r * .08, r * .3, 8),
+  hyacinth: (x, y, r) => spikeAt(x, y, r, 13, (t, yy, i) => { const w = (1 - t * .6) * r * .3, xo = Math.sin(i * 2.3) * w * .8; return dot(x + xo, yy, r * .15 * (1 - t * .5), i % 2 ? '#7e5cc0' : '#9a7ad6') + dot(x + xo - r * .03, yy - r * .03, r * .05, '#d8cbf2', {a: .6, s: 'none'}); }),
+  snapdragon: (x, y, r) => spikeAt(x, y, r, 7, (t, yy, i) => { const s = (1 - t * .55), sd = i % 2 ? 1 : -1; return ell(x + sd * r * .16, yy, r * .3 * s, r * .17 * s, '#f08a8a', {r: sd * 20}) + ell(x + sd * r * .16, yy + r * .1 * s, r * .22 * s, r * .1 * s, '#e06a78', {a: .8, s: 'none', r: sd * 20}) + dot(x + sd * r * .16, yy + r * .06 * s, r * .05 * s, '#f6d34a', {a: .9, s: 'none'}); }),
+  gladiolus: (x, y, r) => spikeAt(x, y, r, 6, (t, yy, i) => { const s = (1 - t * .55), sd = i % 2 ? 1 : -1; return ell(x + sd * r * .18 * (1 - t * .4), yy, r * .36 * s, r * .26 * s, '#f06a8a', {r: sd * 25}) + ell(x + sd * r * .16, yy + r * .02, r * .2 * s, r * .14 * s, '#f9a8bc', {a: .8, s: 'none', r: sd * 25}) + dot(x + sd * r * .1, yy, r * .04 * s, '#f6e8a0', {a: .9, s: 'none'}); }),
+  lilac: (x, y, r) => { let s = ''; for (let j = 0; j < 8; j++){ const yy = y - r * .95 + j * r * .27, cnt = 1 + Math.round(j * .9); for (let i = 0; i < cnt; i++){ const xx = x + (i - (cnt - 1) / 2) * r * .22 + Math.sin(i * 3 + j) * r * .03; s += dot(xx, yy, r * .13, (i + j) % 2 ? '#b79ad6' : '#9a78c8') + dot(xx - r * .03, yy - r * .03, r * .04, '#ece0fa', {a: .6, s: 'none'}); } } return s; },
+  hydrangea: (x, y, r) => { let s = ''; for (let i = 0; i < 26; i++){ const a = i * 137.5 / 57.3, d = r * .92 * Math.sqrt((i + .5) / 26); const cx = x + Math.cos(a) * d, cy = y + Math.sin(a) * d; s += dot(cx, cy, r * .2, ['#7f9be0', '#a3b6ee', '#8c8ad8'][i % 3], {a: .92}) + dot(cx - r * .04, cy - r * .04, r * .06, '#e8eefc', {a: .6, s: 'none'}); } return s; },
+  celosia: (x, y, r) => wash('M' + nf(x - .5 * r) + ' ' + nf(y + .7 * r) + 'C' + nf(x - .75 * r) + ' ' + nf(y - .1 * r) + ' ' + nf(x - .3 * r) + ' ' + nf(y - .8 * r) + ' ' + nf(x) + ' ' + nf(y - .95 * r) + 'C' + nf(x + .3 * r) + ' ' + nf(y - .8 * r) + ' ' + nf(x + .75 * r) + ' ' + nf(y - .1 * r) + ' ' + nf(x + .5 * r) + ' ' + nf(y + .7 * r) + 'Q' + nf(x) + ' ' + nf(y + .95 * r) + ' ' + nf(x - .5 * r) + ' ' + nf(y + .7 * r) + 'Z', '#d02a5a')
+    + [-.55, -.3, -.05, .2, .45].map(k => line('M' + nf(x - .55 * r * (1 - Math.abs(k) * .5)) + ' ' + nf(y + k * r) + 'q' + nf(.14 * r) + ' ' + nf(-.1 * r) + ' ' + nf(.28 * r) + ' 0t' + nf(.28 * r) + ' 0t' + nf(.28 * r) + ' 0', '#f27a9a', 1.4, .6)).join('') + hi(x - r * .25, y - r * .35, r * .1, r * .22, 15),
+  sweetpea: (x, y, r) => [[-.42, .12, -20], [.42, .18, 18], [0, -.42, 0]].map(p => { const cx = x + p[0] * r, cy = y + p[1] * r; return ell(cx, cy, r * .34, r * .4, '#d77ab5', {r: p[2]}) + ell(cx + p[0] * r * .1, cy + r * .1, r * .22, r * .26, '#e79ccb', {a: .85, s: 'none', r: p[2]}) + ell(cx, cy + r * .2, r * .14, r * .1, '#b85a98', {a: .7, s: 'none'}) + hi(cx - r * .1, cy - r * .15, r * .07, r * .1, -20); }).join('')
+};
+// which head each flower uses, plus where the head sits in its 100 x 100 icon box: [head, y, r, stemStart]
+const FL_ART = {
+  'Hellebores':['hellebore',38,26], 'Amaryllis':['amaryllis',38,28], 'Paperwhites':['paperwhite',38,28], 'Anemones':['anemone',38,26],
+  'Hyacinths':['hyacinth',42,34,1], 'Daffodils':['daffodil',38,26], 'Tulips':['tulip',40,26], 'Ranunculus':['ranunculus',38,26],
+  'Lilacs':['lilac',42,34,1], 'Peonies':['peony',38,28], 'Sweet peas':['sweetpea',38,28], 'Snapdragons':['snapdragon',42,34,1],
+  'Roses':['rose',38,24], 'Lisianthus':['lisianthus',38,26], 'Sunflowers':['sunflower',38,28], 'Zinnias':['zinnia',38,26],
+  'Hydrangeas':['hydrangea',38,28], 'Gladiolus':['gladiolus',42,34,1], 'Dahlias':['dahlia',38,28], 'Cosmos':['cosmos',38,26],
+  'Celosia':['celosia',42,30], 'Asters':['aster',38,26], 'Chrysanthemums':['mum',38,28]
+};
+const FLG = '#5f8a3a';
+const FLICONS = {};
+Object.keys(FL_ART).forEach(n => {
+  const [h, y, r, sp] = FL_ART[n];
+  FLICONS[n] = () => line('M50 99Q' + (n.length % 2 ? 46 : 54) + ' 72 50 ' + nf(y + r * (sp ? .95 : .7)), FLG, 3.2, .95)
+    + leaf(50, 90, 22, 6, -148, GR, GD) + leaf(50, 80, 20, 5, -32, GR, GD) + HEAD[h](50, y, r);
+});
+// A glass jar with the flowers that are in season. names = ordered list of in-season flower names.
+const BQ_SLOTS = [[100, 62, 30], [56, 98, 28], [146, 96, 28], [100, 124, 26], [26, 136, 22], [176, 134, 22], [100, 150, 20], [52, 54, 18], [148, 54, 18], [70, 152, 16], [130, 152, 16]];
+const BQ_ORDER = {0: [], 1: [0], 2: [1, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5], 7: [0, 1, 2, 3, 4, 5, 6], 8: [0, 1, 2, 3, 4, 5, 6, 7], 9: [0, 1, 2, 3, 4, 5, 6, 7, 8], 10: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 11: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]};
+const BQ_JAR = 'M56 176C54 200 50 222 54 238Q58 254 78 254H122Q142 254 146 238C150 222 146 200 144 176M52 176a48 9 0 1 0 96 0a48 9 0 1 0 -96 0M58 204Q100 214 142 204M66 192V232';
+function bouquetArt(names){
+  const n = Math.min(names.length, 11), slots = BQ_ORDER[n].map((si, i) => ({s: BQ_SLOTS[si], nm: names[i]})).sort((a, b) => a.s[1] - b.s[1]);
+  let green = leaf(100, 178, 62, 11, -112, '#6f9a4a') + leaf(100, 178, 58, 10, -68, '#7aa653') + leaf(98, 178, 54, 9, -138, '#5f8a3a') + leaf(102, 178, 54, 9, -42, '#6f9a4a') + leaf(100, 178, 46, 8, -90, '#86b05c');
+  let stems = '', heads = '';
+  slots.forEach((o, i) => {
+    const [cx, cy, r] = o.s, sx = 100 + (cx - 100) * .12;
+    stems += line('M' + nf(sx) + ' 240Q' + nf(100 + (cx - 100) * .4) + ' ' + nf(176 - (176 - cy) * .55) + ' ' + nf(cx) + ' ' + nf(cy + r * .7), FLG, 3, .95)
+      + leaf(nf(100 + (cx - 100) * .5), nf(176 - (176 - cy) * .45), 16, 5, cx < 100 ? -150 : -30, GR, GD);
+    const h = (FL_ART[o.nm] || ['rose'])[0], rr = /spike|hyacinth|snapdragon|gladiolus|lilac/.test(h) ? r * 1.05 : r;
+    heads += '<g class="d" style="animation-delay:' + (i * 140) + 'ms"><g class="m" data-x="' + cx + '" data-y="' + cy + '"><g class="b" style="animation-delay:' + (900 + i * 300) + 'ms"><title>' + o.nm + '</title><g filter="url(#wc)">' + HEAD[h](cx, cy, rr) + '</g></g></g></g>';
+  });
+  return '<g filter="url(#wc)">' + green + stems + '</g>' + heads
+    + '<g filter="url(#cr)" fill="none" stroke-linecap="round" stroke-linejoin="round" class="rd jar" stroke-width="3.4"><path d="' + BQ_JAR + '"/></g>';
+}
+Object.assign(ICONS, FLICONS);
+// Wobbly edges plus uneven pigment, applied once per icon.
+const WC_FILTER = '<filter id="wc" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">'
+  + '<feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="n"/>'
+  + '<feDisplacementMap in="SourceGraphic" in2="n" scale="3.6" xChannelSelector="R" yChannelSelector="G" result="d"/>'
+  + '<feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="3" seed="9" result="n2"/>'
+  + '<feColorMatrix in="n2" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.7 1.4" result="m"/>'
+  + '<feComposite in="d" in2="m" operator="in"/></filter>';
+
+function hash(s){ let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+// Lays n items flat inside the basket seen from above: evenly spread rows, centred, with a stagger. Small sets spread out; big sets pack.
+const WB = {X0: 60, X1: 300, Y0: 54, Y1: 416, CX: 180};
+function basketLayout(n){
+  if (!n) return {s: 40, pts: []};
+  const W = WB.X1 - WB.X0, H = WB.Y1 - WB.Y0;
+  for (let s = 72; s >= 16; s -= 2){
+    const cols = Math.floor(W / (s * 0.92)), rows = Math.floor(H / (s * 0.74));
+    if (cols < 1 || cols * rows < n) continue;
+    const R = Math.ceil(n / cols), step = Math.min(s * 1.2, H / R);
+    const base = Math.floor(n / R), extra = n % R;
+    const order = Array.from({length: R}, (_, r) => r).sort((u, v) => Math.abs(u - (R - 1) / 2) - Math.abs(v - (R - 1) / 2));
+    const pts = Array.from({length: R}, (_, r) => ({r, cnt: base + (order.indexOf(r) < extra ? 1 : 0)}));
+    const out = [], y0 = WB.Y0 + (H - step * R) / 2 + step / 2;
+    pts.forEach(q => {
+      const sx = Math.min(s * 1.2, W / q.cnt), stag = (q.r % 2 ? 1 : -1) * Math.min(sx * 0.12, 5);
+      for (let i = 0; i < q.cnt; i++) out.push({x: WB.CX + stag + (i - (q.cnt - 1) / 2) * sx, y: y0 + q.r * step, r: q.r});
+    });
+    return {s, pts: out};
+  }
+  return {s: 16, pts: []};
+}
+
+// ---- FYI: pollen, ticks and mosquitoes (regional estimates) and daylight (calculated) -------------
+// Levels: 0 minimal, 1 low, 2 moderate, 3 high. Each window is [start, rampTop, rampDown, end, cap]
+// in month numbers where 1.0 is Jan 1 and 13.0 wraps to the next Jan 1; cap (default 3) limits the highest level.
+const LVN = ['Minimal', 'Low', 'Moderate', 'High'];
+const POLLEN_ZONES = {FL: 'Florida', TX: 'Texas'};
+const pollenZone = st => st === 'Florida' ? 'FL' : st === 'Texas' ? 'TX' : STATE_REGION[st];
+const FYI_WIN = {
+  tree: {
+    NE: [[3.2, 4.0, 5.5, 6.3]], MA: [[2.8, 3.6, 5.2, 6.0]], SE: [[2.0, 3.0, 5.0, 5.8]], GULF: [[1.5, 2.5, 4.8, 5.5]],
+    MW: [[3.3, 4.0, 5.5, 6.2]], PL: [[2.8, 3.8, 5.5, 6.2]], MTN: [[3.0, 4.0, 6.0, 7.0]], SW: [[1.8, 2.5, 5.0, 6.0]],
+    PNW: [[2.0, 3.0, 5.5, 6.5]], CA: [[1.5, 2.5, 5.0, 6.0]], FL: [[1.0, 2.0, 4.5, 5.5]],
+    TX: [[11.7, 12.3, 14.0, 14.7], [2.8, 3.5, 4.5, 5.3]]
+  },
+  grass: {
+    NE: [[5.0, 5.8, 7.0, 8.5]], MA: [[4.8, 5.5, 7.0, 8.5]], SE: [[4.0, 5.0, 8.0, 9.5]], GULF: [[3.5, 4.5, 9.0, 10.5]],
+    MW: [[5.0, 5.8, 7.0, 8.8]], PL: [[5.0, 5.8, 8.0, 9.5]], MTN: [[5.5, 6.2, 7.8, 9.0]], SW: [[4.0, 5.0, 9.0, 10.0]],
+    PNW: [[5.0, 5.8, 7.5, 8.8]], CA: [[4.0, 5.0, 8.0, 9.5]], FL: [[3.0, 4.0, 10.0, 11.5]], TX: [[3.5, 4.5, 9.5, 10.5]]
+  },
+  weed: {
+    NE: [[8.1, 8.7, 9.5, 10.5]], MA: [[8.0, 8.8, 9.8, 10.8]], SE: [[8.0, 8.8, 10.0, 11.0]], GULF: [[8.2, 9.0, 10.5, 11.3]],
+    MW: [[8.0, 8.8, 9.6, 10.5]], PL: [[8.0, 8.8, 10.0, 10.8]], MTN: [[8.0, 8.8, 9.5, 10.2]], SW: [[8.0, 9.0, 10.5, 11.2]],
+    PNW: [[7.5, 8.5, 9.2, 10.0, 2]], CA: [[8.0, 8.8, 10.0, 11.0, 2]], FL: [[8.5, 9.2, 10.5, 11.5, 2]], TX: [[8.5, 9.2, 10.8, 11.8]]
+  },
+  tick: {
+    NE: [[4.0, 5.2, 7.8, 9.0], [9.8, 10.3, 11.5, 12.4, 2]], MA: [[3.5, 4.8, 7.8, 9.0], [9.5, 10.2, 11.8, 12.6, 2]],
+    SE: [[3.0, 4.0, 9.0, 11.0]], GULF: [[2.5, 3.5, 9.5, 11.5]], MW: [[4.0, 5.0, 8.0, 9.5], [10.0, 10.5, 11.5, 12.2, 2]],
+    PL: [[3.8, 4.8, 9.0, 10.5]], MTN: [[4.0, 5.0, 7.5, 9.0, 2]], SW: [[4.0, 5.0, 8.0, 9.5, 2]], PNW: [[3.0, 4.0, 6.8, 8.0, 2]],
+    CA: [[2.0, 3.0, 6.5, 8.5, 2]]
+  },
+  mosq: {
+    NE: [[5.0, 6.5, 9.0, 10.5]], MA: [[4.8, 6.0, 9.5, 11.0]], SE: [[4.0, 5.5, 10.0, 11.5]], GULF: [[3.5, 5.0, 10.5, 12.0]],
+    MW: [[5.0, 6.2, 9.0, 10.5]], PL: [[5.0, 6.2, 9.5, 10.8]], MTN: [[5.5, 6.5, 8.5, 9.8, 2]], SW: [[5.5, 7.0, 9.5, 10.8, 2]],
+    PNW: [[5.5, 6.8, 8.8, 10.0, 2]], CA: [[4.0, 5.5, 9.5, 11.0, 2]]
+  }
+};
+FYI_WIN.tick.FL = [[2.0, 3.0, 10.0, 12.0, 2]]; FYI_WIN.tick.TX = [[3.0, 4.0, 9.0, 11.0]];
+FYI_WIN.mosq.FL = [[2.5, 4.5, 11.0, 13.0]]; FYI_WIN.mosq.TX = [[3.5, 5.0, 10.5, 12.0]];
+// rows: id, label, which windows to use. Daylight is calculated, not estimated.
+const FYI_ROWS = [
+  {id: 'tree', n: 'Tree pollen', k: 'tree'}, {id: 'grass', n: 'Grass pollen', k: 'grass'}, {id: 'weed', n: 'Weed pollen', k: 'weed'},
+  {id: 'tick', n: 'Ticks', k: 'tick'}, {id: 'mosq', n: 'Mosquitoes', k: 'mosq'}, {id: 'day', n: 'Daylight', k: 'day'}
+];
+function fyiLevel(k, state, d){
+  const zone = (k === 'tick' || k === 'mosq') ? (state === 'Florida' ? 'FL' : state === 'Texas' ? 'TX' : STATE_REGION[state]) : pollenZone(state);
+  const wins = (FYI_WIN[k] || {})[zone] || [];
+  const dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  const t = d.getMonth() + 1 + (d.getDate() - 1) / dim;
+  let best = 0;
+  for (const [s, p1, p2, e, cap] of wins){
+    for (const tt of [t, t + 12]){
+      if (tt < s || tt > e) continue;
+      let lv;
+      if (tt < p1) lv = (tt - s) / (p1 - s) < .5 ? 1 : 2;
+      else if (tt <= p2) lv = 3;
+      else lv = (tt - p2) / (e - p2) < .5 ? 2 : 1;
+      best = Math.max(best, Math.min(lv, cap || 3));
+    }
+  }
+  return best;
+}
+// first day after `from` (within a year) when the level rises above minimal; null when it already is above, or never
+function fyiNextStart(k, state, from){
+  if (fyiLevel(k, state, from) > 0) return null;
+  for (let i = 1; i <= 366; i++){
+    const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i);
+    if (fyiLevel(k, state, d) > 0) return d;
+  }
+  return null;
+}
+
+// ---- Daylight: NOAA solar position formulas for one representative point per state ----------------
+const GEO = {
+  'Alabama': [32.8, -86.8, 'America/Chicago'], 'Arizona': [33.4, -112.0, 'America/Phoenix'], 'Arkansas': [34.9, -92.4, 'America/Chicago'],
+  'California': [36.0, -119.6, 'America/Los_Angeles'], 'Colorado': [39.3, -105.5, 'America/Denver'], 'Connecticut': [41.6, -72.7, 'America/New_York'],
+  'Delaware': [39.0, -75.5, 'America/New_York'], 'Florida': [28.1, -81.6, 'America/New_York'], 'Georgia': [33.0, -83.5, 'America/New_York'],
+  'Idaho': [44.1, -114.7, 'America/Boise'], 'Illinois': [40.0, -89.2, 'America/Chicago'], 'Indiana': [39.9, -86.3, 'America/New_York'],
+  'Iowa': [42.0, -93.5, 'America/Chicago'], 'Kansas': [38.5, -98.4, 'America/Chicago'], 'Kentucky': [37.8, -85.7, 'America/New_York'],
+  'Louisiana': [31.0, -92.0, 'America/Chicago'], 'Maine': [45.0, -69.0, 'America/New_York'], 'Maryland': [39.0, -76.8, 'America/New_York'],
+  'Massachusetts': [42.2, -71.8, 'America/New_York'], 'Michigan': [43.3, -84.5, 'America/Detroit'], 'Minnesota': [45.7, -94.3, 'America/Chicago'],
+  'Mississippi': [32.7, -89.7, 'America/Chicago'], 'Missouri': [38.5, -92.5, 'America/Chicago'], 'Montana': [47.0, -109.6, 'America/Denver'],
+  'Nebraska': [41.5, -99.7, 'America/Chicago'], 'Nevada': [38.5, -117.0, 'America/Los_Angeles'], 'New Hampshire': [43.7, -71.6, 'America/New_York'],
+  'New Jersey': [40.2, -74.7, 'America/New_York'], 'New Mexico': [34.4, -106.1, 'America/Denver'], 'New York': [42.0, -74.8, 'America/New_York'],
+  'North Carolina': [35.5, -79.4, 'America/New_York'], 'North Dakota': [47.5, -100.5, 'America/Chicago'], 'Ohio': [40.3, -82.8, 'America/New_York'],
+  'Oklahoma': [35.6, -97.5, 'America/Chicago'], 'Oregon': [44.5, -122.0, 'America/Los_Angeles'], 'Pennsylvania': [40.9, -77.8, 'America/New_York'],
+  'Rhode Island': [41.7, -71.5, 'America/New_York'], 'South Carolina': [33.9, -80.9, 'America/New_York'], 'South Dakota': [44.4, -100.2, 'America/Chicago'],
+  'Tennessee': [35.9, -86.4, 'America/Chicago'], 'Texas': [31.5, -98.5, 'America/Chicago'], 'Utah': [39.3, -111.7, 'America/Denver'],
+  'Vermont': [44.0, -72.7, 'America/New_York'], 'Virginia': [37.5, -78.8, 'America/New_York'], 'Washington': [47.5, -121.0, 'America/Los_Angeles'],
+  'West Virginia': [38.6, -80.6, 'America/New_York'], 'Wisconsin': [44.6, -89.9, 'America/Chicago'], 'Wyoming': [43.0, -107.5, 'America/Denver']
+};
+// Sunrise and sunset for a calendar day (a local Date) at a state's point. Returns UTC milliseconds and day length in minutes.
+function sunDay(state, date){
+  const [lat, lon] = GEO[state], y = date.getFullYear(), m = date.getMonth(), d = date.getDate();
+  const N = Math.round((Date.UTC(y, m, d) - Date.UTC(y, 0, 0)) / 864e5), g = 2 * Math.PI / 365 * (N - 1);
+  const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  const dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  const la = lat * Math.PI / 180, z = 90.833 * Math.PI / 180;
+  const c = Math.max(-1, Math.min(1, Math.cos(z) / (Math.cos(la) * Math.cos(dec)) - Math.tan(la) * Math.tan(dec)));
+  const ha = Math.acos(c) * 180 / Math.PI, base = Date.UTC(y, m, d);
+  return {rise: base + (720 - 4 * (lon + ha) - eq) * 6e4, set: base + (720 - 4 * (lon - ha) - eq) * 6e4, len: 8 * ha};
+}
+const clockFmt = {};
+function clockTime(ms, tz){
+  const f = clockFmt[tz] || (clockFmt[tz] = new Intl.DateTimeFormat('en-US', {hour: 'numeric', minute: '2-digit', timeZone: tz}));
+  return f.format(new Date(ms));
+}
+const hm = min => { const t = Math.round(min); return Math.floor(t / 60) + 'h ' + String(t % 60).padStart(2, '0') + 'm'; };
+
+// ---- State and rendering ---------------------------------------------------
+const $ = id => document.getElementById(id);
+const stateNames = Object.keys(STATE_REGION).sort();
+const PHN = ['', 'Starting', 'Peak', 'Winding down'];
+const PHS = ['', 'Starting', 'Peak', 'Ending'];
+let S = {state:'New York', type:'all', local:true, groc:true, span:1, off:0, ph:{1:true,2:true,3:true}, more:{}};
+
+function load(){
+  try { const v = JSON.parse(localStorage.getItem('seasonal-produce2') || '{}'); if (v.state && STATE_REGION[v.state]) S.state = v.state; } catch(e){}
+  const d = window.claude?.hot?.data;
+  if (d && d.S) S = Object.assign(S, d.S);
+  S.span = 1;
+  if (!['all', 'f', 'v', 'fl', 'fyi'].includes(S.type)) S.type = 'all';
+  S.more = S.more || {};
+  S.ph = Object.assign({1:true,2:true,3:true}, S.ph || {});
+}
+function save(){ try { localStorage.setItem('seasonal-produce2', JSON.stringify({state:S.state})); } catch(e){} }
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const fmt = d => MONTHS[d.getMonth()] + ' ' + d.getDate();
+
+// ---- Basket graphic ---------------------------------------------------------------
+// Red shopping basket seen from above, drawn with crayon-style lines: a double rim, mesh walls, a mesh floor and two side handles.
+function basketArt(){
+  const rr = (x, y, w, h, r) => 'M' + (x + r) + ' ' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ' ' + y + ' ' + (x + w) + ' ' + (y + r) + 'V' + (y + h - r) + 'Q' + (x + w) + ' ' + (y + h) + ' ' + (x + w - r) + ' ' + (y + h) + 'H' + (x + r) + 'Q' + x + ' ' + (y + h) + ' ' + x + ' ' + (y + h - r) + 'V' + (y + r) + 'Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + 'Z';
+  const I = {x: 46, y: 38, w: 268, h: 392}, F = {x: 64, y: 56, w: 232, h: 356}, nx = 12, ny = 18;
+  let grid = '', wall = '';
+  for (let i = 1; i < nx; i++) grid += 'M' + nf(F.x + F.w * i / nx) + ' ' + F.y + 'V' + (F.y + F.h);
+  for (let j = 1; j < ny; j++) grid += 'M' + F.x + ' ' + nf(F.y + F.h * j / ny) + 'H' + (F.x + F.w);
+  for (let i = 0; i <= nx; i++){ const t = i / nx, xr = nf(I.x + I.w * t), xf = nf(F.x + F.w * t); wall += 'M' + xr + ' ' + I.y + 'L' + xf + ' ' + F.y + 'M' + xr + ' ' + (I.y + I.h) + 'L' + xf + ' ' + (F.y + F.h); }
+  for (let j = 0; j <= ny; j++){ const t = j / ny, yr = nf(I.y + I.h * t), yf = nf(F.y + F.h * t); wall += 'M' + I.x + ' ' + yr + 'L' + F.x + ' ' + yf + 'M' + (I.x + I.w) + ' ' + yr + 'L' + (F.x + F.w) + ' ' + yf; }
+  const hand = (m) => { const X = x => m ? 360 - x : x; return 'M' + X(30) + ' 168H' + X(12) + 'Q' + X(4) + ' 168 ' + X(4) + ' 176V278Q' + X(4) + ' 286 ' + X(12) + ' 286H' + X(30) + 'M' + X(30) + ' 180H' + X(17) + 'Q' + X(14) + ' 180 ' + X(14) + ' 184V270Q' + X(14) + ' 274 ' + X(17) + ' 274H' + X(30); };
+  const st = (d, w, o) => '<path class="rd" d="' + d + '" stroke-width="' + w + '"' + (o ? ' stroke-opacity="' + o + '"' : '') + '/>';
+  return st(wall, 2, .85) + st(rr(55, 47, 250, 374, 14), 2, .8) + st(grid, 2.2, .95) + st(rr(64, 56, 232, 356, 10), 3.2)
+    + st(hand(0), 5) + st(hand(1), 5) + st(rr(30, 22, 300, 424, 28), 6) + st(rr(46, 38, 268, 392, 18), 3.6);
+}
+const BASKET = basketArt();
+const CR_FILTER = '<filter id="cr" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB">'
+  + '<feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="2" result="n"/>'
+  + '<feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>'
+  + '<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="5" result="g"/>'
+  + '<feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 2.2" result="m"/>'
+  + '<feComposite in="d" in2="m" operator="in"/></filter>';
+
+let lastBasket = '';
+function renderBasket(base){
+  const names = base.filter(x => x.it.t !== 'fl' && ((S.local && x.lp) || (S.groc && x.gp))).map(x => x.it.n).sort();
+  const sig = S.state + '|' + names.join(',');
+  if (sig === lastBasket) return;      // only replay the animation when the contents change
+  lastBasket = sig;
+  const L = basketLayout(names.length);
+  const order = names.slice().sort((a, b) => hash(a) - hash(b));   // mix kinds through the pile
+  let items = '';
+  L.pts.forEach((p, i) => {
+    const nm = order[i], h = hash(nm + '#');
+    const j = L.s * 0.08, x = (p.x + (((h & 7) - 3.5) / 3.5) * j).toFixed(1), y = (p.y + ((((h >> 3) & 7) - 3.5) / 3.5) * j).toFixed(1), rot = ((h >> 6) & 63) - 31;
+    const delay = Math.min(i * 45, 1600);
+    const k = (L.s / 56).toFixed(3), art = (ICONS[nm] || ICONS._)();
+    items += '<g class="d" style="animation-delay:' + delay + 'ms"><g class="m" data-x="' + x + '" data-y="' + y + '"><g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ') scale(' + k + ')">'
+      + '<g class="b" style="animation-delay:' + (delay + 900 + (h % 2000)) + 'ms"><title>' + esc(nm) + '</title>'
+      + '<g filter="url(#wc)" transform="translate(-50 -50)">' + art + '</g></g></g></g></g>';
+  });
+  $('basket').innerHTML = '<svg viewBox="0 0 360 468" role="img" aria-label="' + (names.length ? 'A basket holding ' + names.map(esc).join(', ') : 'An empty basket') + '">'
+    + '<g><g filter="url(#cr)" fill="none" stroke-linecap="round" stroke-linejoin="round">' + BASKET + '</g><g aria-hidden="true">' + items + '</g></g></svg>';
+}
+
+let lastBq = '';
+function renderBouquet(base){
+  const names = base.filter(x => x.it.t === 'fl' && ((S.local && x.lp) || (S.groc && x.gp))).map(x => x.it.n).sort((a, b) => hash(a) - hash(b));
+  const sig = S.state + '|' + names.join(',');
+  if (sig === lastBq) return;
+  lastBq = sig;
+  $('bouq').innerHTML = '<svg viewBox="0 0 200 260" role="img" aria-label="' + (names.length ? 'A jar of ' + names.slice(0, 11).map(esc).join(', ') : 'An empty jar') + '">' + bouquetArt(names) + '</svg>';
+}
+
+function chipIcon(nm){ return '<svg viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#wc)">' + (ICONS[nm] || ICONS._)() + '</g></svg>'; }
+const CATN = {f: 'Fruit', v: 'Vegetable', fl: 'Flower'};
+function renderFeed(nowAll, real){
+  const tf = S.type === 'fyi' ? 'all' : S.type;
+  const rows = nowAll.filter(x => tf === 'all' || x.it.t === tf).map(x => {
+    const lp = S.local ? x.lp : 0, gp = S.groc ? x.gp : 0, ps = [lp, gp];
+    return {it: x.it, lp, gp, best: ps.includes(2) ? 2 : ps.includes(1) ? 1 : ps.includes(3) ? 3 : 0};
+  }).filter(x => x.best).sort((a, b) => a.it.n.localeCompare(b.it.n));
+  const PH = ['', 'starting', 'peak', 'winding down'];
+  const dots = r => '<span class="ds">' + (r.lp ? '<i class="l" title="Local Season: ' + PH[r.lp] + '"></i>' : '') + (r.gp ? '<i class="g" title="Grocery Peak: ' + PH[r.gp] + '"></i>' : '') + '</span>';
+  const list = rows.filter(r => r.best === 2), LIM = 14, show = S.more[2] ? list : list.slice(0, LIM);
+  let h = '<h2>Peaking now in ' + esc(S.state) + '</h2><p class="fsub">What is at its best right now across ' + (tf === 'all' ? 'fruit, vegetables and flowers' : tf === 'f' ? 'fruit' : tf === 'v' ? 'vegetables' : 'cut flowers') + '.</p><div class="fcard fone">';
+  h += '<h3><i class="lg"></i>Peaking now<span class="n">' + list.length + '</span></h3>';
+  h += list.length ? '<ul class="flist">' + show.map(r => '<li class="fchip">' + chipIcon(r.it.n) + '<span>' + esc(r.it.n) + '<small>' + CATN[r.it.t] + '</small></span>' + dots(r) + '</li>').join('') + '</ul>'
+    + (list.length > LIM ? '<button class="fmore" data-more="2">' + (S.more[2] ? 'Show fewer' : 'Show all ' + list.length) + '</button>' : '') : '<div class="fnone">Nothing is at its peak right now.</div>';
+  h += '</div>';
+  // FYI tiles
+  const st = S.state, today = new Date(real.getFullYear(), real.getMonth(), real.getDate(), 12);
+  const pk = [['tree', 'tree'], ['grass', 'grass'], ['weed', 'weed']], pl = pk.map(([k, n]) => [n, fyiLevel(k, st, today), k]);
+  const pmax = Math.max(...pl.map(x => x[1]));
+  let pd;
+  if (pmax > 0){ const top = pl.filter(x => x[1] === pmax).map(x => x[0]); pd = 'Mostly ' + top.join(' and ') + ' pollen.'; }
+  else { const nx = pl.map(x => [x[0], fyiNextStart(x[2], st, today)]).filter(x => x[1]).sort((a, b) => a[1] - b[1])[0]; pd = nx ? 'Next up: ' + nx[0] + ' pollen, around ' + fmt(nx[1]) + '.' : 'Nothing expected soon.'; }
+  const lt = fyiLevel('tick', st, today), lm = fyiLevel('mosq', st, today), bmax = Math.max(lt, lm);
+  let bd = 'Ticks: ' + LVN[lt].toLowerCase() + '. Mosquitoes: ' + LVN[lm].toLowerCase() + '.';
+  if (bmax === 0){ const nx = [['Ticks', fyiNextStart('tick', st, today)], ['Mosquitoes', fyiNextStart('mosq', st, today)]].filter(x => x[1]).sort((a, b) => a[1] - b[1])[0]; if (nx) bd += ' ' + nx[0] + ' pick up around ' + fmt(nx[1]) + '.'; }
+  const sd = sunDay(st, today), sy = sunDay(st, new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1)), sn = sunDay(st, new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)), tz = GEO[st][2];
+  const dm = sn.len - sd.len;
+  const trend = Math.abs(dm) < .5 ? (sd.len < 720 ? 'Around the shortest days of the year; daylight is about to start growing.' : 'Around the longest days of the year.')
+    : (dm > 0 ? 'Gaining about ' + Math.max(1, Math.round(dm)) + ' min a day.' : 'Losing about ' + Math.max(1, Math.round(-dm)) + ' min a day.');
+  // Combined outdoor tile: pollen, ticks and mosquitoes as three rows
+  const pips = lv => '<span class="pips" aria-hidden="true">' + [1, 2, 3].map(i => '<i class="' + (lv >= i ? 'on lv' + lv : '') + '"></i>').join('') + '</span>';
+  const orow = (name, lv, note) => '<div class="orow"><div class="oname">' + name + '</div>' + pips(lv) + '<div class="ol">' + LVN[lv] + '</div><div class="od">' + note + '</div></div>';
+  const nxt = k => { const d = fyiNextStart(k, st, today); return d ? 'Picks up around ' + fmt(d) + '.' : ''; };
+  const tp = pl.filter(x => x[1] === pmax).map(x => x[0]);
+  const pn = pmax > 0 ? 'Mostly ' + tp.join(' and ') + '.' : (pd.replace(/^Next up: /, 'Next: '));
+  const outdoor = '<div class="ftile"><div class="tt"><i></i>Pollen, ticks and mosquitoes</div>'
+    + orow('Pollen', pmax, pn)
+    + orow('Ticks', lt, lt ? 'Active in ' + esc(st) + '.' : (nxt('tick') || 'Not expected soon.'))
+    + orow('Mosquitoes', lm, lm ? 'Active in ' + esc(st) + '.' : (nxt('mosq') || 'Not expected soon.')) + '</div>';
+  // Daylight tile: day length across the whole month
+  const Y = today.getFullYear(), M = today.getMonth(), nd = new Date(Y, M + 1, 0).getDate();
+  const ln = []; for (let d = 1; d <= nd; d++) ln.push(sunDay(st, new Date(Y, M, d, 12)).len);
+  const lo = Math.min(...ln), hi = Math.max(...ln), pad = Math.max(6, (hi - lo) * .25), y0 = lo - pad, y1 = hi + pad;
+  const X = i => (i / (nd - 1) * 600), Yp = v => 8 + (1 - (v - y0) / (y1 - y0)) * 74;
+  const pts = ln.map((v, i) => X(i).toFixed(1) + ',' + Yp(v).toFixed(1));
+  const line = 'M' + pts.join('L'), area = line + 'L600,90L0,90Z';
+  const ti = today.getDate() - 1, tx = X(ti) / 600 * 100, ty = Yp(ln[ti]) / 90 * 100;
+  const net = ln[nd - 1] - ln[0], netTxt = (net >= 0 ? '+' : '\u2212') + hm(Math.abs(net)).replace(/^0h /, '');
+  const turn = ln.findIndex((v, i) => i > 0 && i < nd - 1 && ((v <= ln[i - 1] && v < ln[i + 1]) || (v >= ln[i - 1] && v > ln[i + 1])));
+  const mo = FULL[M];
+  const dayChart = '<div class="dchart"><svg viewBox="0 0 600 90" preserveAspectRatio="none" role="img" aria-label="Daylight length for each day of ' + mo + '"><path class="da" d="' + area + '"/><path class="dln" d="' + line + '"/><line class="dtd" x1="' + X(ti).toFixed(1) + '" x2="' + X(ti).toFixed(1) + '" y1="0" y2="90"/></svg>'
+    + '<i class="ddot" style="left:' + tx.toFixed(2) + '%;top:' + ty.toFixed(2) + '%"></i></div>'
+    + '<div class="dax"><span>' + mo.slice(0, 3) + ' 1 · ' + hm(ln[0]) + '</span>' + (turn > 0 ? '<span>' + (ln[turn] < ln[0] ? 'Shortest' : 'Longest') + ' day ' + mo.slice(0, 3) + ' ' + (turn + 1) + '</span>' : '') + '<span>' + mo.slice(0, 3) + ' ' + nd + ' · ' + hm(ln[nd - 1]) + '</span></div>';
+  const daylight = '<div class="ftile wide"><div class="tt"><i></i>Daylight</div><div class="dtop"><div class="tv">' + hm(sd.len) + '</div><div class="td">Sunrise ' + clockTime(sd.rise, tz) + ', sunset ' + clockTime(sd.set, tz) + '. ' + trend + '</div></div>'
+    + dayChart + '<div class="td dnet">Over ' + mo + ' daylight ' + (net >= 0 ? 'grows' : 'shrinks') + ' by ' + netTxt.replace('\u2212','') + ' in total.</div></div>';
+  h += '<div class="fyhd">FYI</div><div class="ftiles">' + outdoor + daylight + '</div>'
+    + '<p class="fnote">Pollen, tick and mosquito levels are regional estimates of typical seasons, not forecasts. Daylight is calculated for a point near the middle of ' + esc(st) + ', so times can differ by a few minutes elsewhere in the state.</p>';
+  $('feed').innerHTML = h;
+}
+
+function render(){
+  const fp = p => (p && S.ph[p]) ? p : 0; // hide phases switched off in the legend
+  const FY_KEY = '<span class="fk"><i class="lv1"></i>Low</span><span class="fk"><i class="lv2"></i>Moderate</span><span class="fk"><i></i>High</span>';
+  const lgBtn = (k, cls, label) => '<button class="lgb" data-ph="' + k + '" aria-pressed="' + !!S.ph[k] + '"><i class="lg ' + cls + '"></i>' + label + '</button>';
+  const PH_BTNS = lgBtn(1, 'p1', 'Starting') + lgBtn(2, '', 'Peak') + lgBtn(3, 'p3', 'Winding down');
+  $('legend').innerHTML = S.type === 'fyi' ? FY_KEY : PH_BTNS;
+  $('lyrs').classList.toggle('dim', S.type === 'fyi');
+  const reg = STATE_REGION[S.state];
+  const real = new Date();
+  const todayMid = new Date(real.getFullYear(), real.getMonth(), real.getDate(), 12);
+  { // month dropdown: this month through 12 months ahead
+    const lo = 0, hi = 12;
+    S.off = Math.max(lo, Math.min(hi, S.off));
+    let o = '';
+    for (let k = lo; k <= hi; k++){ const f = new Date(real.getFullYear(), real.getMonth() + k, 1); o += '<option value="' + k + '"' + (k === S.off ? ' selected' : '') + '>' + FULL[f.getMonth()] + ' ' + f.getFullYear() + '' + '</option>'; }
+    $('monthsel').innerHTML = o;
+  }
+  const mates = REGIONS[reg].s.split(',').filter(n => n !== S.state);
+  $('region').innerHTML = 'Local seasons are estimated by climate region, not state by state. ' + esc(S.state) + ' is in the <b>' + esc(REGIONS[reg].name) + ' region</b>, along with ' + mates.map(esc).join(', ') + '.';
+
+  const W = windowWeeks(real, S.off, S.span);
+
+  // Items with today's phases
+  const base = ITEMS.filter(it => S.type === 'all' || it.t === S.type).map(it => {
+    const lp = phaseAt(it.loc[reg] || [], todayMid), gp = phaseAt(it.groc, todayMid);
+    const ph = [S.local ? lp : 0, S.groc ? gp : 0].filter(Boolean);
+    const rk = ph.length ? Math.min(...ph.map(p => p === 2 ? 0 : p === 1 ? 1 : 2)) : 3;
+    return {it, lp, gp, rk};
+  });
+
+  // "Right now" card: the basket and the jar of flowers show everything in season today
+  const nowAll = ITEMS.map(it => ({it, lp: phaseAt(it.loc[reg] || [], todayMid), gp: phaseAt(it.groc, todayMid)}));
+  renderBasket(nowAll);
+  renderBouquet(nowAll);
+  { const on = x => (S.local && x.lp) || (S.groc && x.gp), nP = nowAll.filter(x => x.it.t !== 'fl' && on(x)).length, nF = nowAll.filter(x => x.it.t === 'fl' && on(x)).length;
+    $('bcap').textContent = (nP || nF) ? [nP ? nP + ' kinds of produce' : '', nF ? nF + (nF === 1 ? ' cut flower' : ' cut flowers') : ''].filter(Boolean).join(' and ') + '\nin season right now in ' + S.state + ' (' + fmt(real) + ')' : 'Nothing is in season right now with these settings'; }
+  renderFeed(nowAll, real);
+
+  // Calendar grid
+  const monthOf = w => w.mid.getFullYear() * 12 + w.mid.getMonth();
+  const spans = [];
+  W.weeks.forEach((w, i) => { const k = monthOf(w); if (!i || spans[spans.length - 1].k !== k) spans.push({k, m: w.mid.getMonth(), n: 0}); spans[spans.length - 1].n++; });
+  const isMs = i => i > 0 && monthOf(W.weeks[i]) !== monthOf(W.weeks[i - 1]);
+  const isToday = w => real >= w.start && real < w.next;
+
+  let h = '<thead><tr class="mrow"><th class="name blank"></th><th class="blank st fcol" rowspan="2"><div class="fl">' + (S.type === 'fyi' ? FY_KEY : PH_BTNS) + '</div></th>'
+    + spans.map(s => '<th colspan="' + s.n + '">' + FULL[s.m] + '</th>').join('') + '</tr>'
+    + '<tr class="wrow"><th class="name blank"></th>'
+    + W.weeks.map((w, i) => '<th class="' + (isToday(w) ? 'today ' : '') + (isMs(i) ? 'mstart' : '') + '" title="Week of ' + fmt(w.start) + '">' + (w.start.getMonth() !== w.mid.getMonth() ? MONTHS[w.start.getMonth()] + ' ' : '') + w.start.getDate() + '</th>').join('')
+    + '</tr></thead><tbody>';
+
+  const cols = 2 + W.weeks.length;
+  let shown = 0;
+  const dayRow = () => {
+    const cc = (w, i) => 'c' + (isToday(w) ? ' today' : '') + (isMs(i) ? ' mstart' : '');
+    let h = '';
+    h += '<tr><td class="name">Daylight</td><td class="st"><span class="s pk"><span class="dot y"></span>' + hm(sunDay(S.state, real).len) + ' today</span></td>';
+    W.weeks.forEach((w, i) => {
+          const a = sunDay(S.state, w.mid).len, b = sunDay(S.state, new Date(w.mid.getFullYear(), w.mid.getMonth(), w.mid.getDate() - 7)).len, d = Math.round(a - b);
+      h += '<td class="' + cc(w, i) + '" title="Week of ' + fmt(w.start) + ': ' + hm(a) + ' of daylight (' + (d >= 0 ? '+' : '') + d + ' min vs the week before)"><div class="dl">' + hm(a) + '<small>' + (d > 0 ? '▲ ' + d : d < 0 ? '▼ ' + (-d) : '–') + ' min</small></div></td>';
+        });
+    h += '</tr>';
+    return h;
+  };
+  if (S.type === 'all' || S.type === 'fyi'){ shown++; h += dayRow(); }
+  [['f', 'Fruit'], ['v', 'Vegetables'], ['fl', 'Flowers']].forEach(([t, label]) => {
+    // Only items with at least one in-season week in the visible window
+    const inWindow = it => W.weeks.some(w => (S.local && fp(phaseAt(it.loc[reg] || [], w.mid))) || (S.groc && fp(phaseAt(it.groc, w.mid))));
+    const rows = base.filter(x => x.it.t === t && inWindow(x.it))
+      .sort((a, b) => a.rk - b.rk || a.it.n.localeCompare(b.it.n));
+    if (!rows.length) return;
+    h += '<tr class="grp"><td colspan="' + cols + '">' + label + '</td></tr>';
+    rows.forEach(({it, lp, gp}) => {
+      shown++;
+      const chip = (cls, p) => p ? '<span class="s' + (p === 2 ? ' pk' : '') + '"><span class="dot ' + cls + '"></span>' + PHS[p] + '</span>' : '';
+      h += '<tr><td class="name">' + esc(it.n) + '</td><td class="st">' + (S.local ? chip('l', fp(lp)) : '') + (S.groc ? chip('g', fp(gp)) : '') + '</td>';
+      W.weeks.forEach((w, i) => {
+        const l = S.local ? fp(phaseAt(it.loc[reg] || [], w.mid)) : 0;
+        const g = S.groc ? fp(phaseAt(it.groc, w.mid)) : 0;
+        const bar = (cls, p, name) => '<i class="' + cls + (p ? ' p' + p : ' z') + '"' + (p ? ' title="' + esc(it.n) + ', week of ' + fmt(w.start) + ', ' + name + ': ' + PHN[p].toLowerCase() + '"' : '') + '></i>';
+        h += '<td class="c' + (isToday(w) ? ' today' : '') + (isMs(i) ? ' mstart' : '') + '"><div class="bars">'
+          + (S.local ? bar('l', l, 'local') : '') + (S.groc ? bar('g', g, 'grocery') : '') + '</div></td>';
+      });
+      h += '</tr>';
+    });
+  });
+  if (S.type === 'all' || S.type === 'fyi'){
+    const cc = (w, i) => 'c' + (isToday(w) ? ' today' : '') + (isMs(i) ? ' mstart' : '');
+    h += '<tr class="grp"><td colspan="' + cols + '">FYI ' + FY_KEY + '</td></tr>';
+    FYI_ROWS.forEach(row => {
+      shown++;
+      if (row.k === 'day') return;
+      const lv = fyiLevel(row.k, S.state, todayMid);
+      h += '<tr><td class="name">' + row.n + '</td><td class="st"><span class="s' + (lv >= 2 ? ' pk' : '') + '"><span class="dot y"></span>' + LVN[lv] + '</span></td>';
+      W.weeks.forEach((w, i) => {
+        const l = fyiLevel(row.k, S.state, w.mid);
+        h += '<td class="' + cc(w, i) + '"><div class="bars one"><i class="' + (l ? 'fy lv' + l : 'z') + '"' + (l ? ' title="' + row.n + ', week of ' + fmt(w.start) + ': ' + LVN[l].toLowerCase() + '"' : '') + '></i></div></td>';
+      });
+      h += '</tr>';
+    });
+  }
+  $('grid').innerHTML = h + '</tbody>' ;
+  if (!shown) $('grid').innerHTML = '<tbody><tr><td class="empty">' + (S.local || S.groc ? 'Nothing matches these filters in this window.' : 'Turn on a layer above.') + '</td></tr></tbody>';
+}
+
+function start(){
+  load();
+  $('state').innerHTML = stateNames.map(n => '<option>' + n + '</option>').join('');
+  $('state').value = S.state;
+  $('state').addEventListener('change', e => { S.state = e.target.value; save(); render(); });
+  const segs = (sel, attr, key, conv) => {
+    const btns = document.querySelectorAll(sel);
+    const sync = () => btns.forEach(x => x.setAttribute('aria-pressed', conv(x.dataset[attr]) === S[key]));
+    btns.forEach(b => b.addEventListener('click', () => { S[key] = conv(b.dataset[attr]); sync(); save(); render(); }));
+    sync();
+  };
+  segs('.seg button[data-t]', 't', 'type', v => v);
+  const tog = (id, key) => { const b = $(id); b.setAttribute('aria-pressed', S[key]); b.addEventListener('click', () => { S[key] = !S[key]; b.setAttribute('aria-pressed', S[key]); render(); }); };
+  tog('lyr-l', 'local'); tog('lyr-g', 'groc');
+  document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + WC_FILTER + CR_FILTER + '</defs></svg>');
+  // Phase filters live in the legend and in the calendar's status column header; both stay in sync.
+  document.addEventListener('click', e => {
+    const mb = e.target.closest('[data-more]');
+    if (mb){ S.more[mb.dataset.more] = !S.more[mb.dataset.more]; render(); return; }
+    const b = e.target.closest('.lgb'); if (!b) return;
+    const k = b.dataset.ph; S.ph[k] = !S.ph[k]; render();
+  });
+  $('monthsel').addEventListener('change', e => { S.off = +e.target.value; render(); });
+  [$('basket'), $('bouq')].forEach(bk => {
+  // Items glide up to 45px away from the cursor and ease back when it leaves. Motion is eased every frame so it never snaps.
+  let raf = 0;
+  const tick = () => {
+    raf = 0; let busy = false;
+    bk.querySelectorAll('.m').forEach(g => {
+      const q = g._s || (g._s = {x: 0, y: 0, tx: 0, ty: 0});
+      q.x += (q.tx - q.x) * 0.12; q.y += (q.ty - q.y) * 0.12;
+      if (Math.abs(q.tx - q.x) > 0.02 || Math.abs(q.ty - q.y) > 0.02) busy = true; else { q.x = q.tx; q.y = q.ty; }
+      g.style.transform = (q.x || q.y) ? 'translate(' + q.x.toFixed(2) + 'px,' + q.y.toFixed(2) + 'px)' : '';
+    });
+    if (busy) raf = requestAnimationFrame(tick);
+  };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  const nudge = e => {
+    const svg = bk.querySelector('svg'); if (!svg) return;
+    const m = svg.getScreenCTM(); if (!m) return;
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const c = pt.matrixTransform(m.inverse()), maxU = 45 / m.a, R = 130;   // 45 screen pixels, in drawing units
+    bk.querySelectorAll('.m').forEach(g => {
+      const q = g._s || (g._s = {x: 0, y: 0, tx: 0, ty: 0});
+      const dx = +g.dataset.x - c.x, dy = +g.dataset.y - c.y, d = Math.hypot(dx, dy);
+      if (d >= R){ q.tx = q.ty = 0; return; }
+      const f = Math.pow(1 - d / R, 1.5) * maxU / (d || 1);
+      q.tx = dx * f; q.ty = dy * f;
+    });
+    kick();
+  };
+  const settle = () => { bk.querySelectorAll('.m').forEach(g => { if (g._s) g._s.tx = g._s.ty = 0; }); kick(); };
+  bk.addEventListener('pointermove', nudge);
+  bk.addEventListener('pointerleave', settle);
+  bk.addEventListener('pointercancel', settle);
+  });
+  window.claude?.hot?.snapshot(() => ({S}));
+  render();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start();
+</script>
+</body>
+</html>
