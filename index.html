@@ -208,6 +208,14 @@ th.fcol .fk{display:flex;margin:0 0 2px}
 <style>
 #monthsel{min-width:0;height:34px;padding:0 10px;border-radius:8px}
 @media (max-width:700px){.nav{flex-wrap:wrap;max-width:100%}.win{min-width:0;flex:1 1 130px}}
+/* Phones: fit the four-week view without sideways scrolling, and keep "Peaking now" short */
+@media (max-width:700px){
+  thead tr.wrow th:not(.blank),td.c{min-width:0}
+  th.name,td.name{min-width:96px}
+  .dl{font-size:10px;white-space:nowrap}
+  .fchip small{display:none}
+}
+tr.quiet td{font-size:12px;color:var(--mute);text-align:left;padding:8px 12px;line-height:1.45}
 .basket{margin:0;text-align:center}
 .basket{flex:1 1 0;min-width:0}
 .basket svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto;overflow:hidden}
@@ -934,6 +942,14 @@ function render(){
     + '</tr></thead><tbody>';
 
   const cols = 2 + W.weeks.length;
+  // Status for rows with nothing on this week: the first later week that has a bar.
+  const upcoming = it => {
+    const on = d => (S.local && fp(phaseAt(it.loc[reg] || [], d))) || (S.groc && fp(phaseAt(it.groc, d)));
+    const now = W.weeks.find(isToday);
+    if (!now || on(now.mid)) return '';
+    const next = W.weeks.find(w => w.start > real && on(w.mid));
+    return next ? '<span class="s">From ' + fmt(next.start) + '</span>' : '';
+  };
   let shown = 0;
   const dayRow = () => {
     const cc = (w, i) => 'c' + (isToday(w) ? ' today' : '') + (isMs(i) ? ' mstart' : '');
@@ -957,7 +973,7 @@ function render(){
     rows.forEach(({it, lp, gp}) => {
       shown++;
       const chip = (cls, p) => p ? '<span class="s' + (p === 2 ? ' pk' : '') + '"><span class="dot ' + cls + '"></span>' + PHS[p] + '</span>' : '';
-      h += '<tr><td class="name">' + esc(it.n) + '</td><td class="st">' + (S.local ? chip('l', fp(lp)) : '') + (S.groc ? chip('g', fp(gp)) : '') + '</td>';
+      h += '<tr><td class="name">' + esc(it.n) + '</td><td class="st">' + (S.local ? chip('l', fp(lp)) : '') + (S.groc ? chip('g', fp(gp)) : '') + upcoming(it) + '</td>';
       W.weeks.forEach((w, i) => {
         const l = S.local ? fp(phaseAt(it.loc[reg] || [], w.mid)) : 0;
         const g = S.groc ? fp(phaseAt(it.groc, w.mid)) : 0;
@@ -970,10 +986,13 @@ function render(){
   });
   if (S.type === 'all' || S.type === 'fyi'){
     const cc = (w, i) => 'c' + (isToday(w) ? ' today' : '') + (isMs(i) ? ' mstart' : '');
-    h += '<tr class="grp"><td colspan="' + cols + '">FYI ' + FY_KEY + '</td></tr>';
+    const busy = FYI_ROWS.some(r => r.k !== 'day' && W.weeks.some(w => fyiLevel(r.k, S.state, w.mid)));
+    h += '<tr class="grp"><td colspan="' + cols + '">FYI ' + (busy ? FY_KEY : '') + '</td></tr>';
+    const quiet = [];
     FYI_ROWS.forEach(row => {
       shown++;
       if (row.k === 'day') return;
+      if (W.weeks.every(w => !fyiLevel(row.k, S.state, w.mid))){ quiet.push(row.n); return; }
       const lv = fyiLevel(row.k, S.state, todayMid);
       h += '<tr><td class="name">' + row.n + '</td><td class="st"><span class="s' + (lv >= 2 ? ' pk' : '') + '"><span class="dot y"></span>' + LVN[lv] + '</span></td>';
       W.weeks.forEach((w, i) => {
@@ -982,6 +1001,7 @@ function render(){
       });
       h += '</tr>';
     });
+    if (quiet.length) h += '<tr class="quiet"><td colspan="' + cols + '">Minimal in these weeks: ' + quiet.join(', ').toLowerCase() + '.</td></tr>';
   }
   $('grid').innerHTML = h + '</tbody>' ;
   if (!shown) $('grid').innerHTML = '<tbody><tr><td class="empty">' + (S.local || S.groc ? 'Nothing matches these filters in this window.' : 'Turn on a layer above.') + '</td></tr></tbody>';
