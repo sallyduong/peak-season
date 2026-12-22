@@ -215,6 +215,25 @@ th.fcol .fk{display:flex;margin:0 0 2px}
   .dl{font-size:10px;white-space:nowrap}
   .fchip small{display:none}
 }
+.nm{display:flex;align-items:center;gap:6px;line-height:1.25}
+.nm svg{width:24px;height:24px;flex:none;border-radius:50%;background:rgba(234,245,238,.12)}
+.sec{border:0;background:transparent;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;cursor:pointer;position:sticky;left:12px}
+.sec::before{content:"\25BE";display:inline-block;width:14px}
+.sec[aria-expanded=false]::before{content:"\25B8"}
+.sec span{font-weight:500;margin-left:4px}
+@media (max-width:700px){
+  .nm{gap:4px;font-size:13px}
+  .nm svg{width:18px;height:18px}
+  th.name,td.name{padding:0 6px}
+  .sec{display:block;width:100%;text-align:left;padding:4px 0}
+  /* Put the basket right under the controls; the explanations follow it */
+  .wrap{display:flex;flex-direction:column}
+  .left{display:contents}
+  .sub{font-size:14px}
+  .wrap .now{order:1;margin:4px 0 8px}
+  .defs,.region,.legend{order:2}
+  .defs{margin:0}
+}
 tr.quiet td{font-size:12px;color:var(--mute);text-align:left;padding:8px 12px;line-height:1.45}
 .basket{margin:0;text-align:center}
 .basket{flex:1 1 0;min-width:0}
@@ -760,7 +779,7 @@ const $ = id => document.getElementById(id);
 const stateNames = Object.keys(STATE_REGION).sort();
 const PHN = ['', 'Starting', 'Peak', 'Winding down'];
 const PHS = ['', 'Starting', 'Peak', 'Ending'];
-let S = {state:'New York', type:'all', local:true, groc:true, span:1, off:0, ph:{1:true,2:true,3:true}, more:{}};
+let S = {state:'New York', type:'all', local:true, groc:true, span:1, off:0, ph:{1:true,2:true,3:true}, more:{}, shut:{}};
 
 function load(){
   try { const v = JSON.parse(localStorage.getItem('seasonal-produce2') || '{}'); if (v.state && STATE_REGION[v.state]) S.state = v.state; } catch(e){}
@@ -969,11 +988,12 @@ function render(){
     const rows = base.filter(x => x.it.t === t && inWindow(x.it))
       .sort((a, b) => a.rk - b.rk || a.it.n.localeCompare(b.it.n));
     if (!rows.length) return;
-    h += '<tr class="grp"><td colspan="' + cols + '">' + label + '</td></tr>';
-    rows.forEach(({it, lp, gp}) => {
-      shown++;
+    const open = !S.shut[t];
+    h += '<tr class="grp"><td colspan="' + cols + '"><button class="sec" data-sec="' + t + '" aria-expanded="' + open + '">' + label + ' <span>' + rows.length + '</span></button></td></tr>';
+    shown++;
+    if (open) rows.forEach(({it, lp, gp}) => {
       const chip = (cls, p) => p ? '<span class="s' + (p === 2 ? ' pk' : '') + '"><span class="dot ' + cls + '"></span>' + PHS[p] + '</span>' : '';
-      h += '<tr><td class="name">' + esc(it.n) + '</td><td class="st">' + (S.local ? chip('l', fp(lp)) : '') + (S.groc ? chip('g', fp(gp)) : '') + upcoming(it) + '</td>';
+      h += '<tr><td class="name"><span class="nm">' + chipIcon(it.n) + '<span>' + esc(it.n) + '</span></span></td><td class="st">' + (S.local ? chip('l', fp(lp)) : '') + (S.groc ? chip('g', fp(gp)) : '') + upcoming(it) + '</td>';
       W.weeks.forEach((w, i) => {
         const l = S.local ? fp(phaseAt(it.loc[reg] || [], w.mid)) : 0;
         const g = S.groc ? fp(phaseAt(it.groc, w.mid)) : 0;
@@ -1026,6 +1046,8 @@ function start(){
   document.addEventListener('click', e => {
     const mb = e.target.closest('[data-more]');
     if (mb){ S.more[mb.dataset.more] = !S.more[mb.dataset.more]; render(); return; }
+    const sec = e.target.closest('[data-sec]');
+    if (sec){ const k = sec.dataset.sec; S.shut[k] = !S.shut[k]; render(); document.querySelector('[data-sec="' + k + '"]').focus(); return; }
     const b = e.target.closest('.lgb'); if (!b) return;
     const k = b.dataset.ph; S.ph[k] = !S.ph[k]; render();
   });

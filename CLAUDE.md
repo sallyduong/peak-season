@@ -8,7 +8,7 @@ Single-file web app (`index.html`, ~100 KB, no build step, no dependencies). Pic
 - Phases: Starting, Peak, Winding down. The legend doubles as a filter, and the calendar header has the same filter.
 - Top card: watercolor basket (produce only) plus a jar of in-season cut flowers. Both react to the cursor.
 - "Peaking now" feed above the calendar. FYI tiles: pollen/ticks/mosquitoes combined, and a daylight tile with a month chart.
-- Calendar: Daylight row first, then Fruit, Vegetables, Flowers, then the FYI rows. Shows last week, this week and the next 2 weeks, or a full month when a later month is picked.
+- Calendar: Daylight row first, then Fruit, Vegetables, Flowers, then the FYI rows. Shows last week, this week and the next 2 weeks, or a full month when a later month is picked. Fruit, Vegetables and Flowers sections collapse.
 
 ## Code map (all in index.html)
 - `ITEMS`: produce with `g` (grocery month range) and `r` (per-region local ranges). Flowers are generated from `FLOWERS` plus `FL_SHIFT`.
