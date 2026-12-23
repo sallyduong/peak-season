@@ -247,6 +247,9 @@ th.fcol .fk{display:flex;margin:0 0 2px}
   .dl,.dl small{font-size:8.5px}
   .seg button{padding:7px 7px;font-size:14px}
 }
+/* Week dates stay on screen while scrolling, whenever the table needs no sideways scroll */
+.scroller.fit{overflow:clip}
+.scroller.fit thead{position:sticky;top:0;z-index:3}
 tr.quiet td{font-size:12px;color:var(--mute);text-align:left;padding:8px 12px;line-height:1.45}
 .basket{margin:0;text-align:center}
 .basket{flex:1 1 0;min-width:0}
@@ -1038,10 +1041,19 @@ function render(){
   }
   $('grid').innerHTML = h + '</tbody>' ;
   if (!shown) $('grid').innerHTML = '<tbody><tr><td class="empty">' + (S.local || S.groc ? 'Nothing matches these filters in this window.' : 'Turn on a layer above.') + '</td></tr></tbody>';
+  fitGrid();
+}
+
+// A sideways-scrolling box would trap the sticky header, so only scroll sideways when the table is too wide.
+function fitGrid(){
+  const t = $('grid'), box = t.parentNode;
+  box.classList.add('fit');
+  if (t.offsetWidth > box.clientWidth + 1) box.classList.remove('fit');
 }
 
 function start(){
   load();
+  window.addEventListener('resize', fitGrid);
   $('state').innerHTML = stateNames.map(n => '<option>' + n + '</option>').join('');
   $('state').value = S.state;
   $('state').addEventListener('change', e => { S.state = e.target.value; save(); render(); });
