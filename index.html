@@ -866,7 +866,7 @@ function renderBouquet(base){
 
 function chipIcon(nm){ return '<svg viewBox="0 0 100 100" aria-hidden="true"><g filter="url(#wc)">' + (ICONS[nm] || ICONS._)() + '</g></svg>'; }
 const CATN = {f: 'Fruit', v: 'Vegetable', fl: 'Flower'};
-function renderFeed(nowAll, real){
+function renderFeed(nowAll, real, month, weeks){
   const tf = S.type === 'fyi' ? 'all' : S.type;
   const rows = nowAll.filter(x => tf === 'all' || x.it.t === tf).map(x => {
     const lp = S.local ? x.lp : 0, gp = S.groc ? x.gp : 0, ps = [lp, gp];
@@ -875,21 +875,25 @@ function renderFeed(nowAll, real){
   const PH = ['', 'starting', 'peak', 'winding down'];
   const dots = r => '<span class="ds">' + (r.lp ? '<i class="l" title="Local Season: ' + PH[r.lp] + '"></i>' : '') + (r.gp ? '<i class="g" title="Grocery Peak: ' + PH[r.gp] + '"></i>' : '') + '</span>';
   const list = rows.filter(r => r.best === 2), LIM = 14, show = S.more[2] ? list : list.slice(0, LIM);
-  let h = '<h2>Peaking now in ' + esc(S.state) + '</h2><p class="fsub">What is at its best right now across ' + (tf === 'all' ? 'fruit, vegetables and flowers' : tf === 'f' ? 'fruit' : tf === 'v' ? 'vegetables' : 'cut flowers') + '.</p><div class="fcard fone">';
-  h += '<h3><i class="lg"></i>Peaking now<span class="n">' + list.length + '</span></h3>';
+  const title = month ? 'Peaking in ' + month : 'Peaking now';
+  let h = '<h2>' + title + ' in ' + esc(S.state) + '</h2><p class="fsub">What is at its best ' + (month ? 'during ' + month : 'right now') + ' across ' + (tf === 'all' ? 'fruit, vegetables and flowers' : tf === 'f' ? 'fruit' : tf === 'v' ? 'vegetables' : 'cut flowers') + '.</p><div class="fcard fone">';
+  h += '<h3><i class="lg"></i>' + title + '<span class="n">' + list.length + '</span></h3>';
   h += list.length ? '<ul class="flist">' + show.map(r => '<li class="fchip">' + chipIcon(r.it.n) + '<span>' + esc(r.it.n) + '<small>' + CATN[r.it.t] + '</small></span>' + dots(r) + '</li>').join('') + '</ul>'
-    + (list.length > LIM ? '<button class="fmore" data-more="2">' + (S.more[2] ? 'Show fewer' : 'Show all ' + list.length) + '</button>' : '') : '<div class="fnone">Nothing is at its peak right now.</div>';
+    + (list.length > LIM ? '<button class="fmore" data-more="2">' + (S.more[2] ? 'Show fewer' : 'Show all ' + list.length) + '</button>' : '') : '<div class="fnone">Nothing is at its peak ' + (month ? 'in ' + month : 'right now') + '.</div>';
   h += '</div>';
   // FYI tiles
-  const st = S.state, today = new Date(real.getFullYear(), real.getMonth(), real.getDate(), 12);
-  const pk = [['tree', 'tree'], ['grass', 'grass'], ['weed', 'weed']], pl = pk.map(([k, n]) => [n, fyiLevel(k, st, today), k]);
+  // A later month is described by its 15th (daylight) and its highest weekly level (pollen, ticks, mosquitoes)
+  const st = S.state, today = new Date(real.getFullYear(), real.getMonth() + S.off, month ? 15 : real.getDate(), 12);
+  const from = month ? new Date(today.getFullYear(), today.getMonth(), 1, 12) : today;
+  const level = k => month ? Math.max(...weeks.map(w => fyiLevel(k, st, w.mid))) : fyiLevel(k, st, today);
+  const pk = [['tree', 'tree'], ['grass', 'grass'], ['weed', 'weed']], pl = pk.map(([k, n]) => [n, level(k), k]);
   const pmax = Math.max(...pl.map(x => x[1]));
   let pd;
   if (pmax > 0){ const top = pl.filter(x => x[1] === pmax).map(x => x[0]); pd = 'Mostly ' + top.join(' and ') + ' pollen.'; }
-  else { const nx = pl.map(x => [x[0], fyiNextStart(x[2], st, today)]).filter(x => x[1]).sort((a, b) => a[1] - b[1])[0]; pd = nx ? 'Next up: ' + nx[0] + ' pollen, around ' + fmt(nx[1]) + '.' : 'Nothing expected soon.'; }
-  const lt = fyiLevel('tick', st, today), lm = fyiLevel('mosq', st, today), bmax = Math.max(lt, lm);
+  else { const nx = pl.map(x => [x[0], fyiNextStart(x[2], st, from)]).filter(x => x[1]).sort((a, b) => a[1] - b[1])[0]; pd = nx ? 'Next up: ' + nx[0] + ' pollen, around ' + fmt(nx[1]) + '.' : 'Nothing expected soon.'; }
+  const lt = level('tick'), lm = level('mosq'), bmax = Math.max(lt, lm);
   let bd = 'Ticks: ' + LVN[lt].toLowerCase() + '. Mosquitoes: ' + LVN[lm].toLowerCase() + '.';
-  if (bmax === 0){ const nx = [['Ticks', fyiNextStart('tick', st, today)], ['Mosquitoes', fyiNextStart('mosq', st, today)]].filter(x => x[1]).sort((a, b) => a[1] - b[1])[0]; if (nx) bd += ' ' + nx[0] + ' pick up around ' + fmt(nx[1]) + '.'; }
+  if (bmax === 0){ const nx = [['Ticks', fyiNextStart('tick', st, from)], ['Mosquitoes', fyiNextStart('mosq', st, from)]].filter(x => x[1]).sort((a, b) => a[1] - b[1])[0]; if (nx) bd += ' ' + nx[0] + ' pick up around ' + fmt(nx[1]) + '.'; }
   const sd = sunDay(st, today), sy = sunDay(st, new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1)), sn = sunDay(st, new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)), tz = GEO[st][2];
   const dm = sn.len - sd.len;
   const trend = Math.abs(dm) < .5 ? (sd.len < 720 ? 'Around the shortest days of the year; daylight is about to start growing.' : 'Around the longest days of the year.')
@@ -897,7 +901,7 @@ function renderFeed(nowAll, real){
   // Combined outdoor tile: pollen, ticks and mosquitoes as three rows
   const pips = lv => '<span class="pips" aria-hidden="true">' + [1, 2, 3].map(i => '<i class="' + (lv >= i ? 'on lv' + lv : '') + '"></i>').join('') + '</span>';
   const orow = (name, lv, note) => '<div class="orow"><div class="oname">' + name + '</div>' + pips(lv) + '<div class="ol">' + LVN[lv] + '</div><div class="od">' + note + '</div></div>';
-  const nxt = k => { const d = fyiNextStart(k, st, today); return d ? 'Picks up around ' + fmt(d) + '.' : ''; };
+  const nxt = k => { const d = fyiNextStart(k, st, from); return d ? 'Picks up around ' + fmt(d) + '.' : ''; };
   const tp = pl.filter(x => x[1] === pmax).map(x => x[0]);
   const pn = pmax > 0 ? 'Mostly ' + tp.join(' and ') + '.' : (pd.replace(/^Next up: /, 'Next: '));
   const outdoor = '<div class="ftile"><div class="tt"><i></i>Pollen, ticks and mosquitoes</div>'
@@ -915,12 +919,12 @@ function renderFeed(nowAll, real){
   const net = ln[nd - 1] - ln[0], netTxt = (net >= 0 ? '+' : '\u2212') + hm(Math.abs(net)).replace(/^0h /, '');
   const turn = ln.findIndex((v, i) => i > 0 && i < nd - 1 && ((v <= ln[i - 1] && v < ln[i + 1]) || (v >= ln[i - 1] && v > ln[i + 1])));
   const mo = FULL[M];
-  const dayChart = '<div class="dchart"><svg viewBox="0 0 600 90" preserveAspectRatio="none" role="img" aria-label="Daylight length for each day of ' + mo + '"><path class="da" d="' + area + '"/><path class="dln" d="' + line + '"/><line class="dtd" x1="' + X(ti).toFixed(1) + '" x2="' + X(ti).toFixed(1) + '" y1="0" y2="90"/></svg>'
-    + '<i class="ddot" style="left:' + tx.toFixed(2) + '%;top:' + ty.toFixed(2) + '%"></i></div>'
+  const dayChart = '<div class="dchart"><svg viewBox="0 0 600 90" preserveAspectRatio="none" role="img" aria-label="Daylight length for each day of ' + mo + '"><path class="da" d="' + area + '"/><path class="dln" d="' + line + '"/>' + (month ? '' : '<line class="dtd" x1="' + X(ti).toFixed(1) + '" x2="' + X(ti).toFixed(1) + '" y1="0" y2="90"/>') + '</svg>'
+    + (month ? '' : '<i class="ddot" style="left:' + tx.toFixed(2) + '%;top:' + ty.toFixed(2) + '%"></i>') + '</div>'
     + '<div class="dax"><span>' + mo.slice(0, 3) + ' 1 · ' + hm(ln[0]) + '</span>' + (turn > 0 ? '<span>' + (ln[turn] < ln[0] ? 'Shortest' : 'Longest') + ' day ' + mo.slice(0, 3) + ' ' + (turn + 1) + '</span>' : '') + '<span>' + mo.slice(0, 3) + ' ' + nd + ' · ' + hm(ln[nd - 1]) + '</span></div>';
-  const daylight = '<div class="ftile wide"><div class="tt"><i></i>Daylight</div><div class="dtop"><div class="tv">' + hm(sd.len) + '</div><div class="td">Sunrise ' + clockTime(sd.rise, tz) + ', sunset ' + clockTime(sd.set, tz) + '. ' + trend + '</div></div>'
+  const daylight = '<div class="ftile wide"><div class="tt"><i></i>Daylight</div><div class="dtop"><div class="tv">' + hm(sd.len) + '</div><div class="td">Sunrise ' + clockTime(sd.rise, tz) + ', sunset ' + clockTime(sd.set, tz) + (month ? ' on ' + fmt(today) : '') + '. ' + trend + '</div></div>'
     + dayChart + '<div class="td dnet">Over ' + mo + ' daylight ' + (net >= 0 ? 'grows' : 'shrinks') + ' by ' + netTxt.replace('\u2212','') + ' in total.</div></div>';
-  h += '<div class="fyhd">FYI</div><div class="ftiles">' + outdoor + daylight + '</div>'
+  h += '<div class="fyhd">FYI' + (month ? ' in ' + month : '') + '</div><div class="ftiles">' + outdoor + daylight + '</div>'
     + '<p class="fnote">Pollen, tick and mosquito levels are regional estimates of typical seasons, not forecasts. Daylight is calculated for a point near the middle of ' + esc(st) + ', so times can differ by a few minutes elsewhere in the state.</p>';
   $('feed').innerHTML = h;
 }
@@ -955,13 +959,19 @@ function render(){
     return {it, lp, gp, rk};
   });
 
-  // "Right now" card: the basket and the jar of flowers show everything in season today
-  const nowAll = ITEMS.map(it => ({it, lp: phaseAt(it.loc[reg] || [], todayMid), gp: phaseAt(it.groc, todayMid)}));
+  // Top card and feed: everything in season today, or at any point in a later month (its peak wins)
+  const month = S.off ? FULL[new Date(real.getFullYear(), real.getMonth() + S.off, 1).getMonth()] : '';
+  const phaseNow = ranges => {
+    if (!month) return phaseAt(ranges, todayMid);
+    const ps = W.weeks.map(w => phaseAt(ranges, w.mid));
+    return ps.includes(2) ? 2 : ps.find(p => p) || 0;
+  };
+  const nowAll = ITEMS.map(it => ({it, lp: phaseNow(it.loc[reg] || []), gp: phaseNow(it.groc)}));
   renderBasket(nowAll);
   renderBouquet(nowAll);
   { const on = x => (S.local && x.lp) || (S.groc && x.gp), nP = nowAll.filter(x => x.it.t !== 'fl' && on(x)).length, nF = nowAll.filter(x => x.it.t === 'fl' && on(x)).length;
-    $('bcap').textContent = (nP || nF) ? [nP ? nP + ' kinds of produce' : '', nF ? nF + (nF === 1 ? ' cut flower' : ' cut flowers') : ''].filter(Boolean).join(' and ') + '\nin season right now in ' + S.state + ' (' + fmt(real) + ')' : 'Nothing is in season right now with these settings'; }
-  renderFeed(nowAll, real);
+    $('bcap').textContent = (nP || nF) ? [nP ? nP + ' kinds of produce' : '', nF ? nF + (nF === 1 ? ' cut flower' : ' cut flowers') : ''].filter(Boolean).join(' and ') + (month ? '\nin season in ' + month + ' in ' + S.state : '\nin season right now in ' + S.state + ' (' + fmt(real) + ')') : 'Nothing is in season ' + (month ? 'in ' + month : 'right now') + ' with these settings'; }
+  renderFeed(nowAll, real, month, W.weeks);
 
   // Calendar grid
   const monthOf = w => w.mid.getFullYear() * 12 + w.mid.getMonth();
