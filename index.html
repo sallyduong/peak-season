@@ -977,6 +977,19 @@ function render(){
     + '</tr></thead><tbody>';
 
   const cols = 2 + W.weeks.length;
+  // A later month describes itself in the status column, not today: its peak if it has one, else its first phase.
+  const later = S.off !== 0;
+  const inMonth = ranges => {
+    const ps = W.weeks.map(w => fp(phaseAt(ranges, w.mid)));
+    const i = ps.includes(2) ? ps.indexOf(2) : ps.findIndex(p => p);
+    return i < 0 ? {p: 0} : {p: ps[i], from: i ? ' ' + fmt(W.weeks[i].start) : ''};
+  };
+  const status = x => {
+    if (!later) return {l: {p: fp(x.lp), from: ''}, g: {p: fp(x.gp), from: ''}, rk: x.rk};
+    const l = S.local ? inMonth(x.it.loc[reg] || []) : {p: 0}, g = S.groc ? inMonth(x.it.groc) : {p: 0};
+    const rk = Math.min(3, ...[l.p, g.p].filter(p => p).map(p => p === 2 ? 0 : p === 1 ? 1 : 2));
+    return {l, g, rk};
+  };
   // Status for rows with nothing on this week: the first later week that has a bar.
   const upcoming = it => {
     const on = d => (S.local && fp(phaseAt(it.loc[reg] || [], d))) || (S.groc && fp(phaseAt(it.groc, d)));
@@ -989,7 +1002,7 @@ function render(){
   const dayRow = () => {
     const cc = (w, i) => 'c' + (isToday(w) ? ' today' : '') + (isMs(i) ? ' mstart' : '');
     let h = '';
-    h += '<tr><td class="name">Daylight</td><td class="st"><span class="s pk"><span class="dot y"></span>' + hm(sunDay(S.state, real).len) + ' today</span></td>';
+    h += '<tr><td class="name">Daylight</td><td class="st"><span class="s pk"><span class="dot y"></span>' + (later ? hm(sunDay(S.state, W.weeks[0].mid).len) + ' to ' + hm(sunDay(S.state, W.weeks[W.weeks.length - 1].mid).len) : hm(sunDay(S.state, real).len) + ' today') + '</span></td>';
     W.weeks.forEach((w, i) => {
           const a = sunDay(S.state, w.mid).len, b = sunDay(S.state, new Date(w.mid.getFullYear(), w.mid.getMonth(), w.mid.getDate() - 7)).len, d = Math.round(a - b);
       h += '<td class="' + cc(w, i) + '" title="Week of ' + fmt(w.start) + ': ' + hm(a) + ' of daylight (' + (d >= 0 ? '+' : '') + d + ' min vs the week before)"><div class="dl">' + hm(a) + '<small>' + (d > 0 ? '▲ ' + d : d < 0 ? '▼ ' + (-d) : '–') + ' min</small></div></td>';
@@ -1001,15 +1014,15 @@ function render(){
   [['f', 'Fruit'], ['v', 'Vegetables'], ['fl', 'Flowers']].forEach(([t, label]) => {
     // Only items with at least one in-season week in the visible window
     const inWindow = it => W.weeks.some(w => (S.local && fp(phaseAt(it.loc[reg] || [], w.mid))) || (S.groc && fp(phaseAt(it.groc, w.mid))));
-    const rows = base.filter(x => x.it.t === t && inWindow(x.it))
+    const rows = base.filter(x => x.it.t === t && inWindow(x.it)).map(x => ({it: x.it, ...status(x)}))
       .sort((a, b) => a.rk - b.rk || a.it.n.localeCompare(b.it.n));
     if (!rows.length) return;
     const open = !S.shut[t];
     h += '<tr class="grp"><td colspan="' + cols + '"><button class="sec" data-sec="' + t + '" aria-expanded="' + open + '">' + label + ' <span>' + rows.length + '</span></button></td></tr>';
     shown++;
-    if (open) rows.forEach(({it, lp, gp}) => {
-      const chip = (cls, p) => p ? '<span class="s' + (p === 2 ? ' pk' : '') + '"><span class="dot ' + cls + '"></span>' + PHS[p] + '</span>' : '';
-      h += '<tr><td class="name"><span class="nm">' + chipIcon(it.n) + '<span>' + esc(it.n) + '</span></span></td><td class="st">' + (S.local ? chip('l', fp(lp)) : '') + (S.groc ? chip('g', fp(gp)) : '') + upcoming(it) + '</td>';
+    if (open) rows.forEach(({it, l: ls, g: gs}) => {
+      const chip = (cls, {p, from}) => p ? '<span class="s' + (p === 2 ? ' pk' : '') + '"><span class="dot ' + cls + '"></span>' + PHS[p] + from + '</span>' : '';
+      h += '<tr><td class="name"><span class="nm">' + chipIcon(it.n) + '<span>' + esc(it.n) + '</span></span></td><td class="st">' + (S.local ? chip('l', ls) : '') + (S.groc ? chip('g', gs) : '') + upcoming(it) + '</td>';
       W.weeks.forEach((w, i) => {
         const l = S.local ? fp(phaseAt(it.loc[reg] || [], w.mid)) : 0;
         const g = S.groc ? fp(phaseAt(it.groc, w.mid)) : 0;
@@ -1029,7 +1042,7 @@ function render(){
       shown++;
       if (row.k === 'day') return;
       if (W.weeks.every(w => !fyiLevel(row.k, S.state, w.mid))){ quiet.push(row.n); return; }
-      const lv = fyiLevel(row.k, S.state, todayMid);
+      const lv = later ? Math.max(...W.weeks.map(w => fyiLevel(row.k, S.state, w.mid))) : fyiLevel(row.k, S.state, todayMid);
       h += '<tr><td class="name">' + row.n + '</td><td class="st"><span class="s' + (lv >= 2 ? ' pk' : '') + '"><span class="dot y"></span>' + LVN[lv] + '</span></td>';
       W.weeks.forEach((w, i) => {
         const l = fyiLevel(row.k, S.state, w.mid);
